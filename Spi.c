@@ -333,7 +333,7 @@ spi_ModuleVersion_t Spi_Get_ModuleVersion( void )
  * \note  SCK pin gets pull-down (CPOL = 0) or pull-up (CPOL = 1) - the line keeps the idle level
  *        while the peripheral is disabled between transfers. NSS pin gets pull-up (active low).
  *
- * \param spiConfig [in]: Pointer to configuration structure. Must not be NULL.
+ * \param spiConfig [in]: Pointer to configuration structure. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -635,7 +635,7 @@ void Spi_Task( void )
  * full-duplex, Motorola format, software NSS (active low, no pulse), no data handling, pins not
  * configured, high pin speed.
  *
- * \param spiConfig [out]: Pointer to configuration structure. Must not be NULL.
+ * \param spiConfig [out]: Pointer to configuration structure. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -686,7 +686,7 @@ spi_RequestState_t Spi_Get_DefaultConfig( spi_Config_t * const spiConfig )
  *
  * \param periphId     [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
  * \param periphState [out]: Pointer to store the activation state (\ref spi_FlagState_t).
- *                           Must not be NULL.
+ *                           Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -788,7 +788,7 @@ spi_RequestState_t Spi_Set_Mode( spi_PeriphId_t periphId, spi_Mode_t mode )
  * \brief Reads master / slave role
  *
  * \param periphId [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param mode    [out]: Pointer to store the role (\ref spi_Mode_t). Must not be NULL.
+ * \param mode    [out]: Pointer to store the role (\ref spi_Mode_t). Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -896,7 +896,7 @@ spi_RequestState_t Spi_Set_BusFreq( spi_PeriphId_t periphId, spi_FreqHz_t busFre
  * \brief Returns SCK frequency (APB clock divided by the configured prescaler)
  *
  * \param periphId [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param busFreq [out]: Pointer to store the SCK frequency in Hz. Must not be NULL.
+ * \param busFreq [out]: Pointer to store the SCK frequency in Hz. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -998,7 +998,7 @@ spi_RequestState_t Spi_Set_ClockMode( spi_PeriphId_t periphId, spi_ClockMode_t c
  * \brief Reads clock polarity and phase
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param clockMode [out]: Pointer to store the clock mode (\ref spi_ClockMode_t). Must not be NULL.
+ * \param clockMode [out]: Pointer to store the clock mode (\ref spi_ClockMode_t). Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1118,7 +1118,7 @@ spi_RequestState_t Spi_Set_DataSize( spi_PeriphId_t periphId, spi_DataSize_t dat
  * \brief Reads size of data frame
  *
  * \param periphId  [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param dataSize [out]: Pointer to store the data size (\ref spi_DataSize_t). Must not be NULL.
+ * \param dataSize [out]: Pointer to store the data size (\ref spi_DataSize_t). Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1205,7 +1205,7 @@ spi_RequestState_t Spi_Set_BitOrder( spi_PeriphId_t periphId, spi_BitOrder_t bit
  * \brief Reads bit order of data frame
  *
  * \param periphId  [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param bitOrder [out]: Pointer to store the bit order (\ref spi_BitOrder_t). Must not be NULL.
+ * \param bitOrder [out]: Pointer to store the bit order (\ref spi_BitOrder_t). Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1293,7 +1293,7 @@ spi_RequestState_t Spi_Set_Direction( spi_PeriphId_t periphId, spi_Direction_t d
  * \brief Reads communication direction
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param direction [out]: Pointer to store the direction (\ref spi_Direction_t). Must not be NULL.
+ * \param direction [out]: Pointer to store the direction (\ref spi_Direction_t). Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1362,7 +1362,7 @@ spi_RequestState_t Spi_Set_FrameFormat( spi_PeriphId_t periphId, spi_FrameFormat
  *
  * \param periphId     [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
  * \param frameFormat [out]: Pointer to store the frame format (\ref spi_FrameFormat_t). Must not
- *                           be NULL.
+ *                           be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1414,7 +1414,7 @@ spi_RequestState_t Spi_Get_FrameFormat( spi_PeriphId_t periphId, spi_FrameFormat
  *        register is modified.
  *
  * \param periphId  [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param nssConfig [in]: Pointer to NSS configuration. Must not be NULL, polarity has to be
+ * \param nssConfig [in]: Pointer to NSS configuration. Must not be SPI_NULL_PTR, polarity has to be
  *                        low, pulse requires hardware NSS.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
@@ -1482,7 +1482,7 @@ spi_RequestState_t Spi_Set_NssConfig( spi_PeriphId_t periphId, const spi_NssConf
  * \brief Reads NSS management configuration
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param nssConfig [out]: Pointer to store the NSS configuration. Must not be NULL.
+ * \param nssConfig [out]: Pointer to store the NSS configuration. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1565,8 +1565,8 @@ spi_RequestState_t Spi_Set_MasterTiming( spi_PeriphId_t periphId, spi_IdleCycles
  * \brief Reads master idle timing (always zero cycles on STM32F7)
  *
  * \param periphId       [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param interDataIdle [out]: Pointer to store idle cycles between frames. Must not be NULL.
- * \param ssIdle        [out]: Pointer to store idle cycles after NSS activation. Must not be NULL.
+ * \param interDataIdle [out]: Pointer to store idle cycles between frames. Must not be SPI_NULL_PTR.
+ * \param ssIdle        [out]: Pointer to store idle cycles after NSS activation. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1612,7 +1612,7 @@ spi_RequestState_t Spi_Get_MasterTiming( spi_PeriphId_t periphId, spi_IdleCycles
  *
  * \param periphId  [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
  * \param crcConfig [in]: Pointer to CRC configuration (see \ref spi_CrcConfig_t for allowed
- *                        values). Must not be NULL.
+ *                        values). Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1723,7 +1723,7 @@ spi_RequestState_t Spi_Set_CrcConfig( spi_PeriphId_t periphId, const spi_CrcConf
  * \brief Reads hardware CRC configuration
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param crcConfig [out]: Pointer to store the CRC configuration. Must not be NULL.
+ * \param crcConfig [out]: Pointer to store the CRC configuration. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1774,8 +1774,8 @@ spi_RequestState_t Spi_Get_CrcConfig( spi_PeriphId_t periphId, spi_CrcConfig_t *
  * \brief Reads CRC calculated by transmitter and receiver (valid after the end of transfer)
  *
  * \param periphId [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param txCrc   [out]: Pointer to store the transmitter CRC. Must not be NULL.
- * \param rxCrc   [out]: Pointer to store the receiver CRC. Must not be NULL.
+ * \param txCrc   [out]: Pointer to store the transmitter CRC. Must not be SPI_NULL_PTR.
+ * \param rxCrc   [out]: Pointer to store the receiver CRC. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1815,7 +1815,7 @@ spi_RequestState_t Spi_Get_CrcValue( spi_PeriphId_t periphId, spi_CrcValue_t * c
  *        is modified.
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration (copied). Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration (copied). Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1861,7 +1861,7 @@ spi_RequestState_t Spi_Set_DataConfig( spi_PeriphId_t periphId, const spi_DataCo
  * \brief Returns data handling configuration
  *
  * \param periphId    [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param dataConfig [out]: Pointer to store the configuration. Must not be NULL.
+ * \param dataConfig [out]: Pointer to store the configuration. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise (also if data handling is not initialized)
@@ -1902,7 +1902,7 @@ spi_RequestState_t Spi_Get_DataConfig( spi_PeriphId_t periphId, spi_DataConfig_t
  *
  * \param periphId    [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
  * \param xferRequest [in]: Pointer to transfer request (copied, buffers are not). Must not be
- *                          NULL, see \ref spi_XferRequest_t for the rules.
+ *                          SPI_NULL_PTR, see \ref spi_XferRequest_t for the rules.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if the transfer was started.
  *         Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -2266,7 +2266,7 @@ spi_RequestState_t Spi_Set_XferStop( spi_PeriphId_t periphId )
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
  * \param xferState [out]: Pointer to store the state - \ref SPI_FUNCTION_ACTIVE while the transfer
- *                         is running. Must not be NULL.
+ *                         is running. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -2295,7 +2295,7 @@ spi_RequestState_t Spi_Get_XferState( spi_PeriphId_t periphId, spi_FunctionState
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
  * \param xferError [out]: Pointer to store the error - \ref SPI_XFER_ERROR_NONE if the last
- *                         transfer finished successfully. Must not be NULL.
+ *                         transfer finished successfully. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -2362,7 +2362,7 @@ spi_RequestState_t Spi_Set_IrqPriority( spi_PeriphId_t periphId, spi_IrqPrio_t i
  * \brief Reads priority of SPI interrupt
  *
  * \param periphId [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param irqPrio [out]: Pointer to store the interrupt priority. Must not be NULL.
+ * \param irqPrio [out]: Pointer to store the interrupt priority. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -2404,7 +2404,7 @@ spi_RequestState_t Spi_Get_IrqPriority( spi_PeriphId_t periphId, spi_IrqPrio_t *
  * \brief Returns registers of SPI peripheral
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param periphReg [out]: Pointer to store the register pointer. Must not be NULL.
+ * \param periphReg [out]: Pointer to store the register pointer. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -2432,7 +2432,7 @@ spi_RequestState_t Spi_Get_PeriphReg( spi_PeriphId_t periphId, SPI_TypeDef ** co
  * \brief Returns data handling context of SPI peripheral
  *
  * \param periphId     [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param xferContext [out]: Pointer to store the context pointer. Must not be NULL.
+ * \param xferContext [out]: Pointer to store the context pointer. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -2459,7 +2459,7 @@ spi_RequestState_t Spi_Get_XferContext( spi_PeriphId_t periphId, spi_XferContext
 /**
  * \brief Writes register field and verifies it by read-back
  *
- * \param regAddr    [in]: Pointer to the register. Must not be NULL.
+ * \param regAddr    [in]: Pointer to the register. Must not be SPI_NULL_PTR.
  * \param fieldMask  [in]: Mask of the modified field(s)
  * \param fieldValue [in]: Value of the field(s), bits out of fieldMask are ignored
  *
@@ -3811,7 +3811,7 @@ static gpio_PinPullCfg_t Spi_Get_SckPull( spi_ClockMode_t clockMode )
  * \brief Returns frequency of the SPI kernel clock (APB clock of the peripheral)
  *
  * \param periphId [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param clkFreq [out]: Pointer to store the frequency in Hz. Must not be NULL.
+ * \param clkFreq [out]: Pointer to store the frequency in Hz. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems (non-zero frequency). Otherwise returns
@@ -3851,7 +3851,7 @@ static spi_RequestState_t Spi_Get_KernelClk( spi_PeriphId_t periphId, spi_FreqHz
  * \brief Returns count of core clock cycles of one SCK period (core clock / SCK frequency)
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param sckCycles [out]: Pointer to store the count of cycles. Must not be NULL.
+ * \param sckCycles [out]: Pointer to store the count of cycles. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -4441,9 +4441,9 @@ static void Spi_Set_FrameWrite( spi_PeriphId_t periphId )
         const spi_Data_t * const frameBuf = &xferCtx->Request.TxData[ (uint32_t)txIdx * xferCtx->FrameBytes ];
 
         /* Frame is stored little endian */
-        for( spi_FrameBytes_t byteIdx = xferCtx->FrameBytes; 0u < byteIdx; byteIdx -- )
+        for( spi_FrameBytes_t byteIdx = 0u; xferCtx->FrameBytes > byteIdx; byteIdx ++ )
         {
-            frameData = ( frameData << SPI_BITS_PER_BYTE ) | frameBuf[ byteIdx - 1u ];
+            frameData |= ( (uint32_t)frameBuf[ byteIdx ] << ( SPI_BITS_PER_BYTE * byteIdx ) );
         }
     }
     else
@@ -4523,7 +4523,7 @@ static void Spi_Set_CrcNext( spi_PeriphId_t periphId )
  * \brief Checks configuration of SPI_XFER_MODE_NONE (no mode specific resources)
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be SPI_NULL_PTR.
  *
  * \return Returns \ref SPI_REQUEST_OK if the parameters are valid. Otherwise returns
  *         \ref SPI_REQUEST_ERROR.
