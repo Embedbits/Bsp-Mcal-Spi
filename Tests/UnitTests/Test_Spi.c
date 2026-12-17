@@ -149,7 +149,7 @@ void setUp( void )
 
     Ut_Spi_Reset_Module();
 
-    utSpi_Isr         = NULL;
+    utSpi_Isr         = SPI_NULL_PTR;
     utSpi_DmaInitCnt  = 0u;
     utSpi_CompleteCnt = 0u;
     utSpi_ErrorCnt    = 0u;
@@ -193,7 +193,7 @@ void Ut_Spi_Get_ModuleVersion_ReturnsVersion( void )
  */
 void Ut_Spi_Get_DefaultConfig_NullPtr_Error( void )
 {
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_DefaultConfig( SPI_NULL_PTR ) );
 }
 
 
@@ -298,7 +298,7 @@ void Ut_Spi_Init_InvalidConfig_Error( void )
 {
     spi_Config_t config = Ut_Spi_Get_Config();
 
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Init( NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Init( SPI_NULL_PTR ) );
 
     config.PeriphId = SPI_PERIPH_CNT;
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Init( &config ) );
@@ -512,7 +512,7 @@ void Ut_Spi_Init_RccOrGpioError_Error( void )
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Init( &config ) );
 
     Ut_Spi_Expect_Activation();
-    Rcc_Get_PeriphClk_ExpectAndReturn( UT_SPI_RCC, NULL, RCC_REQUEST_ERROR );
+    Rcc_Get_PeriphClk_ExpectAndReturn( UT_SPI_RCC, SPI_NULL_PTR, RCC_REQUEST_ERROR );
     Rcc_Get_PeriphClk_IgnoreArg_periphClk();
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Init( &config ) );
 
@@ -567,7 +567,7 @@ void Ut_Spi_Set_BusFreq_PrescalerSelected( void )
 {
     spi_FreqHz_t busFreq = 0u;
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
 
     Ut_Spi_Expect_PeriphClk( UT_SPI_RCC, UT_SPI_CLK_HZ );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_BusFreq( UT_SPI_BUS, 42000000u ) );
@@ -590,7 +590,7 @@ void Ut_Spi_Set_BusFreq_PrescalerSelected( void )
     TEST_ASSERT_EQUAL_HEX32( 7u << SPI_CR1_BR_Pos, UT_SPI_REG->CR1 & SPI_CR1_BR );
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_BusFreq( UT_SPI_BUS, 0u ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_BusFreq( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_BusFreq( UT_SPI_BUS, SPI_NULL_PTR ) );
 }
 
 
@@ -643,7 +643,7 @@ void Ut_Spi_Set_DataSize_FourToSixteenBits( void )
 {
     spi_DataSize_t dataSize = SPI_DATA_SIZE_CNT;
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
 
     for( spi_DataSize_t sizeIdx = SPI_DATA_SIZE_4BIT; SPI_DATA_SIZE_16BIT >= sizeIdx; sizeIdx++ )
     {
@@ -678,7 +678,7 @@ void Ut_Spi_Set_DataSize_CrcLengthTooShort_Error( void )
 {
     spi_CrcConfig_t crcConfig = { .State = SPI_FUNCTION_ACTIVE, .Size = SPI_DATA_SIZE_8BIT, .Polynomial = 0x07u, .InitValue = SPI_CRC_INIT_ALL_ZERO };
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_CrcConfig( UT_SPI_BUS, &crcConfig ) );
 
@@ -707,7 +707,7 @@ void Ut_Spi_Set_BitOrderAndFrameFormat_RoundTrip( void )
     spi_BitOrder_t    bitOrder    = SPI_BIT_ORDER_CNT;
     spi_FrameFormat_t frameFormat = SPI_FRAME_FORMAT_CNT;
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_BitOrder( UT_SPI_BUS, SPI_BIT_ORDER_LSB_FIRST ) );
     TEST_ASSERT_EQUAL_HEX32( SPI_CR1_LSBFIRST, UT_SPI_REG->CR1 & SPI_CR1_LSBFIRST );
@@ -740,7 +740,7 @@ void Ut_Spi_Set_Direction_RegistersFollowRole( void )
     const uint32_t  dirMask   = SPI_CR1_BIDIMODE | SPI_CR1_BIDIOE | SPI_CR1_RXONLY;
     spi_Direction_t direction = SPI_DIRECTION_CNT;
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_Direction( UT_SPI_BUS, SPI_DIRECTION_SIMPLEX_TX ) );
     TEST_ASSERT_EQUAL_HEX32( SPI_CR1_BIDIMODE | SPI_CR1_BIDIOE, UT_SPI_REG->CR1 & dirMask );
@@ -779,7 +779,7 @@ void Ut_Spi_Set_NssAndTiming_UnsupportedRefused( void )
     spi_IdleCycles_t interDataIdle = 5u;
     spi_IdleCycles_t ssIdle        = 5u;
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_NssConfig( UT_SPI_BUS, &nssConfig ) );
 
@@ -787,7 +787,7 @@ void Ut_Spi_Set_NssAndTiming_UnsupportedRefused( void )
     nssConfig.Polarity = SPI_NSS_POLARITY_LOW;
     nssConfig.Pulse    = SPI_FUNCTION_ACTIVE;
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_NssConfig( UT_SPI_BUS, &nssConfig ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_NssConfig( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_NssConfig( UT_SPI_BUS, SPI_NULL_PTR ) );
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_MasterTiming( UT_SPI_BUS, 0u, 0u ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_MasterTiming( UT_SPI_BUS, 1u, 0u ) );
@@ -813,7 +813,7 @@ void Ut_Spi_Set_CrcConfig_ValidAndUnsupported( void )
     spi_CrcConfig_t crcConfig = { .State = SPI_FUNCTION_ACTIVE, .Size = SPI_DATA_SIZE_8BIT, .Polynomial = 0x07u, .InitValue = SPI_CRC_INIT_ALL_ZERO };
     spi_CrcConfig_t readBack;
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_CrcConfig( UT_SPI_BUS, &crcConfig ) );
     TEST_ASSERT_EQUAL_HEX32( 0x07u, UT_SPI_REG->CRCPR );
@@ -861,7 +861,7 @@ void Ut_Spi_Set_CrcConfig_ValidAndUnsupported( void )
     crcConfig.Polynomial = 0x07u;
     crcConfig.InitValue  = SPI_CRC_INIT_ALL_ONES;
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_CrcConfig( UT_SPI_BUS, &crcConfig ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_CrcConfig( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_CrcConfig( UT_SPI_BUS, SPI_NULL_PTR ) );
 
     crcConfig.State      = SPI_FUNCTION_INACTIVE;
     crcConfig.Polynomial = 0u;
@@ -889,7 +889,7 @@ void Ut_Spi_Get_CrcValue_ReadsRegisters( void )
     TEST_ASSERT_EQUAL_HEX32( 0x1234u, txCrc );
     TEST_ASSERT_EQUAL_HEX32( 0x5678u, rxCrc );
 
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_CrcValue( UT_SPI_BUS, NULL, &rxCrc ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_CrcValue( UT_SPI_BUS, SPI_NULL_PTR, &rxCrc ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_CrcValue( SPI_PERIPH_CNT, &txCrc, &rxCrc ) );
 }
 
@@ -904,7 +904,7 @@ void Ut_Spi_Setters_PeriphEnabled_Error( void )
 {
     spi_FlagState_t periphState = SPI_FLAG_INACTIVE;
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
 
     UT_SPI_REG->CR1 |= SPI_CR1_SPE;
 
@@ -930,20 +930,20 @@ void Ut_Spi_Getters_InvalidParams_Error( void )
 {
     spi_Mode_t mode = SPI_MODE_MASTER;
 
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_PeriphState( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_PeriphState( UT_SPI_BUS, SPI_NULL_PTR ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_Mode( SPI_PERIPH_CNT, &mode ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_ClockMode( UT_SPI_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_DataSize( UT_SPI_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_BitOrder( UT_SPI_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_Direction( UT_SPI_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_FrameFormat( UT_SPI_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_NssConfig( UT_SPI_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_MasterTiming( UT_SPI_BUS, NULL, NULL ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_CrcConfig( UT_SPI_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_DataConfig( UT_SPI_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_XferState( UT_SPI_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_XferError( UT_SPI_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_IrqPriority( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_ClockMode( UT_SPI_BUS, SPI_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_DataSize( UT_SPI_BUS, SPI_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_BitOrder( UT_SPI_BUS, SPI_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_Direction( UT_SPI_BUS, SPI_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_FrameFormat( UT_SPI_BUS, SPI_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_NssConfig( UT_SPI_BUS, SPI_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_MasterTiming( UT_SPI_BUS, SPI_NULL_PTR, SPI_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_CrcConfig( UT_SPI_BUS, SPI_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_DataConfig( UT_SPI_BUS, SPI_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_XferState( UT_SPI_BUS, SPI_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_XferError( UT_SPI_BUS, SPI_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_IrqPriority( UT_SPI_BUS, SPI_NULL_PTR ) );
 }
 
 /* ============================ DATA HANDLING =============================== */
@@ -962,7 +962,7 @@ void Ut_Spi_Set_DataConfig_Isr_InterruptEnabled( void )
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_DataConfig( UT_SPI_BUS, &readBack ) );
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
 
     Ut_Spi_Expect_IrqInit();
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_DataConfig( UT_SPI_BUS, &dataConfig ) );
@@ -986,7 +986,7 @@ void Ut_Spi_Set_DataConfig_DmaInvalidChannel_Error( void )
 {
     spi_DataConfig_t dataConfig = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_DMA );
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
 
     dataConfig.RxDmaChannelId = dataConfig.TxDmaChannelId;
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_DataConfig( UT_SPI_BUS, &dataConfig ) );
@@ -1036,7 +1036,7 @@ void Ut_Spi_Set_DataConfig_DmaInvalidChannel_Error( void )
  */
 void Ut_Spi_Set_DataConfig_Dma_ChannelsInitialized( void )
 {
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
     Ut_Spi_Expect_DmaInit();
 
     const spi_DataConfig_t dataConfig = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_DMA );
@@ -1085,20 +1085,20 @@ void Ut_Spi_Set_XferStart_InvalidRequest_Error( void )
     uint8_t                rxBuf[ 2u ] = { 0u };
     spi_XferRequest_t      request     = { .TxData = txBuf, .RxData = rxBuf, .XferSize = 2u };
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_XferStart( UT_SPI_BUS, &request ) );
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_DataConfig( UT_SPI_BUS, &dataConfig ) );
 
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_XferStart( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_XferStart( UT_SPI_BUS, SPI_NULL_PTR ) );
 
     request.XferSize = 0u;
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_XferStart( UT_SPI_BUS, &request ) );
 
     request.XferSize = 2u;
-    request.TxData   = NULL;
-    request.RxData   = NULL;
+    request.TxData   = SPI_NULL_PTR;
+    request.RxData   = SPI_NULL_PTR;
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_XferStart( UT_SPI_BUS, &request ) );
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_Direction( UT_SPI_BUS, SPI_DIRECTION_HALF_DUPLEX ) );
@@ -1328,7 +1328,7 @@ void Ut_Spi_Poll_MasterSimplexTx_CompletesWhenNotBusy( void )
 {
     const spi_DataConfig_t  dataConfig  = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_POLL );
     const uint8_t           txBuf[ 2u ] = { 0x81u, 0x42u };
-    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = NULL, .XferSize = 2u };
+    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = SPI_NULL_PTR, .XferSize = 2u };
 
     Ut_Spi_Init_Master( &dataConfig );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_Direction( UT_SPI_BUS, SPI_DIRECTION_SIMPLEX_TX ) );
@@ -1377,7 +1377,7 @@ void Ut_Spi_Poll_MasterSimplexTx_TxFifoNotEmpty_IncompleteFifoReset( void )
 {
     const spi_DataConfig_t  dataConfig  = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_POLL );
     const uint8_t           txBuf[ 2u ] = { 0x81u, 0x42u };
-    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = NULL, .XferSize = 2u };
+    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = SPI_NULL_PTR, .XferSize = 2u };
     const uint32_t          cr1Config   = SPI_CR1_MSTR | SPI_CR1_SSM | SPI_CR1_SSI | SPI_CR1_BIDIMODE | SPI_CR1_BIDIOE | ( UT_SPI_BR_1MHZ << SPI_CR1_BR_Pos );
 
     Ut_Spi_Init_Master( &dataConfig );
@@ -1418,7 +1418,7 @@ void Ut_Spi_Set_XferStop_TxFifoNotEmpty_PeripheralReset( void )
 {
     const spi_DataConfig_t  dataConfig  = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_POLL );
     const uint8_t           txBuf[ 2u ] = { 0x12u, 0x34u };
-    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = NULL, .XferSize = 2u };
+    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = SPI_NULL_PTR, .XferSize = 2u };
     const uint32_t          cr1Config   = SPI_CR1_MSTR | SPI_CR1_SSM | SPI_CR1_SSI | ( UT_SPI_BR_1MHZ << SPI_CR1_BR_Pos );
     spi_FunctionState_t     xferState   = SPI_FUNCTION_ACTIVE;
 
@@ -1464,7 +1464,7 @@ void Ut_Spi_Poll_SlaveSimplexTx_TwoFramesAhead( void )
 {
     const spi_DataConfig_t  dataConfig  = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_POLL );
     const uint8_t           txBuf[ 3u ] = { 0x01u, 0x02u, 0x03u };
-    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = NULL, .XferSize = 3u };
+    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = SPI_NULL_PTR, .XferSize = 3u };
 
     Ut_Spi_Init_Slave( &dataConfig );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_Direction( UT_SPI_BUS, SPI_DIRECTION_SIMPLEX_TX ) );
@@ -1546,7 +1546,7 @@ void Ut_Spi_Poll_SlaveHalfDuplexTx_DisabledDuringLastFrame( void )
 {
     const spi_DataConfig_t  dataConfig  = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_POLL );
     const uint8_t           txBuf[ 1u ] = { 0xC3u };
-    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = NULL, .XferSize = 1u };
+    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = SPI_NULL_PTR, .XferSize = 1u };
 
     Ut_Spi_Init_Slave( &dataConfig );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_Direction( UT_SPI_BUS, SPI_DIRECTION_HALF_DUPLEX ) );
@@ -1578,7 +1578,7 @@ void Ut_Spi_Poll_OverrunAndModeFault_ErrorReported( void )
 {
     const spi_DataConfig_t  dataConfig  = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_POLL );
     uint8_t                 rxBuf[ 4u ] = { 0u };
-    const spi_XferRequest_t request     = { .TxData = NULL, .RxData = rxBuf, .XferSize = 4u };
+    const spi_XferRequest_t request     = { .TxData = SPI_NULL_PTR, .RxData = rxBuf, .XferSize = 4u };
     spi_XferErrorId_t       xferError   = SPI_XFER_ERROR_NONE;
 
     Ut_Spi_Init_Master( &dataConfig );
@@ -1698,7 +1698,7 @@ void Ut_Spi_Poll_SlaveRxOnlyCrc_CrcNextAfterLastButOne( void )
     const spi_DataConfig_t  dataConfig  = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_POLL );
     const spi_CrcConfig_t   crcConfig   = { .State = SPI_FUNCTION_ACTIVE, .Size = SPI_DATA_SIZE_8BIT, .Polynomial = 0x07u, .InitValue = SPI_CRC_INIT_ALL_ZERO };
     uint8_t                 rxBuf[ 2u ] = { 0u };
-    const spi_XferRequest_t request     = { .TxData = NULL, .RxData = rxBuf, .XferSize = 2u };
+    const spi_XferRequest_t request     = { .TxData = SPI_NULL_PTR, .RxData = rxBuf, .XferSize = 2u };
 
     Ut_Spi_Init_Slave( &dataConfig );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_Direction( UT_SPI_BUS, SPI_DIRECTION_SIMPLEX_RX ) );
@@ -1741,7 +1741,7 @@ void Ut_Spi_Poll_MasterHalfDuplexRx_StoppedInLastFrame( void )
     const spi_DataConfig_t  dataConfig  = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_POLL );
     const spi_CrcConfig_t   crcConfig   = { .State = SPI_FUNCTION_ACTIVE, .Size = SPI_DATA_SIZE_8BIT, .Polynomial = 0x07u, .InitValue = SPI_CRC_INIT_ALL_ZERO };
     uint8_t                 rxBuf[ 2u ] = { 0u };
-    const spi_XferRequest_t request     = { .TxData = NULL, .RxData = rxBuf, .XferSize = 2u };
+    const spi_XferRequest_t request     = { .TxData = SPI_NULL_PTR, .RxData = rxBuf, .XferSize = 2u };
 
     Ut_Spi_Init_Master( &dataConfig );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_Direction( UT_SPI_BUS, SPI_DIRECTION_HALF_DUPLEX ) );
@@ -1785,7 +1785,7 @@ void Ut_Spi_Set_XferStop_AbortedWithoutCallback( void )
 {
     const spi_DataConfig_t  dataConfig  = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_POLL );
     uint8_t                 rxBuf[ 4u ] = { 0u };
-    const spi_XferRequest_t request     = { .TxData = NULL, .RxData = rxBuf, .XferSize = 4u };
+    const spi_XferRequest_t request     = { .TxData = SPI_NULL_PTR, .RxData = rxBuf, .XferSize = 4u };
     spi_FunctionState_t     xferState   = SPI_FUNCTION_ACTIVE;
     spi_XferErrorId_t       xferError   = SPI_XFER_ERROR_CNT;
 
@@ -1825,7 +1825,7 @@ void Ut_Spi_Isr_FullDuplex_InterruptDrivesTransfer( void )
     const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = rxBuf, .XferSize = 2u };
     const uint32_t          itMask      = SPI_CR2_TXEIE | SPI_CR2_RXNEIE | SPI_CR2_ERRIE;
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
     Ut_Spi_Expect_IrqInit();
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_DataConfig( UT_SPI_BUS, &dataConfig ) );
 
@@ -1864,9 +1864,9 @@ void Ut_Spi_Isr_FrameError_ErrorReported( void )
 {
     const spi_DataConfig_t  dataConfig  = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_ISR );
     uint8_t                 rxBuf[ 2u ] = { 0u };
-    const spi_XferRequest_t request     = { .TxData = NULL, .RxData = rxBuf, .XferSize = 2u };
+    const spi_XferRequest_t request     = { .TxData = SPI_NULL_PTR, .RxData = rxBuf, .XferSize = 2u };
 
-    Ut_Spi_Init_Slave( NULL );
+    Ut_Spi_Init_Slave( SPI_NULL_PTR );
     Ut_Spi_Expect_IrqInit();
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_DataConfig( UT_SPI_BUS, &dataConfig ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_FrameFormat( UT_SPI_BUS, SPI_FRAME_FORMAT_TI ) );
@@ -1905,7 +1905,7 @@ void Ut_Spi_Dma_FullDuplex_CompletedByRxChannel( void )
     uint8_t * const         rxBuf      = REGMEM_SRAM_PTR( uint8_t, UT_SPI_RX_BUF_OFFSET );
     const spi_XferRequest_t request    = { .TxData = txBuf, .RxData = rxBuf, .XferSize = 4u };
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
     Ut_Spi_Expect_DmaInit();
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_DataConfig( UT_SPI_BUS, &dataConfig ) );
 
@@ -1944,10 +1944,10 @@ void Ut_Spi_Dma_FullDuplex_CompletedByRxChannel( void )
 void Ut_Spi_Dma_SimplexTx16Bit_CompletedByTxChannel( void )
 {
     const spi_DataConfig_t  dataConfig = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_DMA );
-    const spi_XferRequest_t request    = { .TxData = REGMEM_SRAM_PTR( uint8_t, UT_SPI_TX_BUF_OFFSET ), .RxData = NULL, .XferSize = 3u };
-    const spi_XferRequest_t badRequest = { .TxData = REGMEM_SRAM_PTR( uint8_t, UT_SPI_TX_BUF_OFFSET + 1u ), .RxData = NULL, .XferSize = 3u };
+    const spi_XferRequest_t request    = { .TxData = REGMEM_SRAM_PTR( uint8_t, UT_SPI_TX_BUF_OFFSET ), .RxData = SPI_NULL_PTR, .XferSize = 3u };
+    const spi_XferRequest_t badRequest = { .TxData = REGMEM_SRAM_PTR( uint8_t, UT_SPI_TX_BUF_OFFSET + 1u ), .RxData = SPI_NULL_PTR, .XferSize = 3u };
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_DataSize( UT_SPI_BUS, SPI_DATA_SIZE_16BIT ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_Direction( UT_SPI_BUS, SPI_DIRECTION_SIMPLEX_TX ) );
     Ut_Spi_Expect_DmaInit();
@@ -1981,9 +1981,9 @@ void Ut_Spi_Dma_SimplexTx16Bit_CompletedByTxChannel( void )
 void Ut_Spi_Dma_TransferError_ErrorReported( void )
 {
     const spi_DataConfig_t  dataConfig = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_DMA );
-    const spi_XferRequest_t request    = { .TxData = NULL, .RxData = REGMEM_SRAM_PTR( uint8_t, UT_SPI_RX_BUF_OFFSET ), .XferSize = 2u };
+    const spi_XferRequest_t request    = { .TxData = SPI_NULL_PTR, .RxData = REGMEM_SRAM_PTR( uint8_t, UT_SPI_RX_BUF_OFFSET ), .XferSize = 2u };
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
     Ut_Spi_Expect_DmaInit();
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_DataConfig( UT_SPI_BUS, &dataConfig ) );
 
@@ -2016,9 +2016,9 @@ void Ut_Spi_Dma_MasterHalfDuplexRx_LastFrameByCpu( void )
 {
     const spi_DataConfig_t  dataConfig = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_DMA );
     uint8_t * const         rxBuf      = REGMEM_SRAM_PTR( uint8_t, UT_SPI_RX_BUF_OFFSET );
-    const spi_XferRequest_t request    = { .TxData = NULL, .RxData = rxBuf, .XferSize = 3u };
+    const spi_XferRequest_t request    = { .TxData = SPI_NULL_PTR, .RxData = rxBuf, .XferSize = 3u };
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_Direction( UT_SPI_BUS, SPI_DIRECTION_HALF_DUPLEX ) );
     Ut_Spi_Expect_DmaInit();
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_DataConfig( UT_SPI_BUS, &dataConfig ) );
@@ -2065,7 +2065,7 @@ void Ut_Spi_IrqPriority_PassedToNvic( void )
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( UT_SPI_NVIC, 3u, NVIC_REQUEST_ERROR );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_IrqPriority( UT_SPI_BUS, 3u ) );
 
-    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( UT_SPI_NVIC, NULL, NVIC_REQUEST_OK );
+    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( UT_SPI_NVIC, SPI_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Get_PeriphIrq_Prio_IgnoreArg_irqPrio();
     Nvic_Get_PeriphIrq_Prio_ReturnThruPtr_irqPrio( &nvicPrio );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Get_IrqPriority( UT_SPI_BUS, &irqPrio ) );
@@ -2210,7 +2210,7 @@ void Ut_Spi_Dma_Deinit_ChannelsAndIrqReleased( void )
     const spi_DataConfig_t dataConfig = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_DMA );
     spi_DataConfig_t       readBack;
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
     Ut_Spi_Expect_DmaInit();
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_DataConfig( UT_SPI_BUS, &dataConfig ) );
     UT_SPI_REG->CR2 |= SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN;
@@ -2297,7 +2297,7 @@ void Ut_Spi_Isr_AllPeriphs_EndWithDsb( void )
         config.DataConfig = &isrConfig;
 
         Ut_Spi_Ignore_PeriphMocks();
-        utSpi_Isr = NULL;
+        utSpi_Isr = SPI_NULL_PTR;
 
         TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Init( &config ) );
         TEST_ASSERT_NOT_NULL( utSpi_Isr );
@@ -2332,7 +2332,7 @@ void Ut_Spi_Set_DataConfig_Reconfigured_PreviousModeReleased( void )
     const uint32_t         itMask     = SPI_CR2_TXEIE | SPI_CR2_RXNEIE | SPI_CR2_ERRIE;
     spi_DataConfig_t       readBack;
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
     Ut_Spi_Expect_DmaInit();
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_DataConfig( UT_SPI_BUS, &dmaConfig ) );
 
@@ -2344,7 +2344,7 @@ void Ut_Spi_Set_DataConfig_Reconfigured_PreviousModeReleased( void )
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Get_DataConfig( UT_SPI_BUS, &readBack ) );
     TEST_ASSERT_EQUAL( SPI_XFER_MODE_POLL, readBack.XferMode );
 
-    utSpi_Isr = NULL;
+    utSpi_Isr = SPI_NULL_PTR;
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_DataConfig( UT_SPI_BUS, &isrConfig ) );
     TEST_ASSERT_NOT_NULL( utSpi_Isr );
     TEST_ASSERT_EQUAL_UINT32( 2u, utSpi_NvicIrqOffCnt );
@@ -2372,11 +2372,11 @@ void Ut_Spi_Isr_Deinit_RunningTransferAborted( void )
 {
     const spi_DataConfig_t  dataConfig  = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_ISR );
     const uint8_t           txBuf[ 2u ] = { 0x12u, 0x34u };
-    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = NULL, .XferSize = 2u };
+    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = SPI_NULL_PTR, .XferSize = 2u };
     const uint32_t          itMask      = SPI_CR2_TXEIE | SPI_CR2_RXNEIE | SPI_CR2_ERRIE;
     spi_FunctionState_t     xferState   = SPI_FUNCTION_ACTIVE;
 
-    Ut_Spi_Init_Master( NULL );
+    Ut_Spi_Init_Master( SPI_NULL_PTR );
     Ut_Spi_Expect_IrqInit();
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_DataConfig( UT_SPI_BUS, &dataConfig ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_XferStart( UT_SPI_BUS, &request ) );
@@ -2430,7 +2430,7 @@ void Ut_Spi_Dma_OtherPeriphCallbacks_OwnPeripheralReported( void )
 #endif /* SPI4 */
     };
     uint8_t                 rxBuf[ 2u ] = { 0u };
-    const spi_XferRequest_t request     = { .TxData = NULL, .RxData = rxBuf, .XferSize = 2u };
+    const spi_XferRequest_t request     = { .TxData = SPI_NULL_PTR, .RxData = rxBuf, .XferSize = 2u };
 
     for( uint32_t idx = 0u; ( sizeof( periphLut ) / sizeof( periphLut[ 0u ] ) ) > idx; idx++ )
     {
@@ -2445,7 +2445,7 @@ void Ut_Spi_Dma_OtherPeriphCallbacks_OwnPeripheralReported( void )
         config.DataConfig         = &dataConfig;
 
         Ut_Spi_Ignore_PeriphMocks();
-        utSpi_Isr         = NULL;
+        utSpi_Isr         = SPI_NULL_PTR;
         utSpi_DmaInitCnt  = 0u;
         utSpi_ErrorCnt    = 0u;
         utSpi_CompleteCnt = 0u;
@@ -2532,7 +2532,7 @@ static void Ut_Spi_Expect_PeriphClk( rcc_PeriphId_t periphId, rcc_FreqHz_t clock
     reportedIdx                = ( reportedIdx + 1u ) % 8u;
     reportedClk[ reportedIdx ] = clockHz;
 
-    Rcc_Get_PeriphClk_ExpectAndReturn( periphId, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphClk_ExpectAndReturn( periphId, SPI_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphClk_IgnoreArg_periphClk();
     Rcc_Get_PeriphClk_ReturnThruPtr_periphClk( &reportedClk[ reportedIdx ] );
 }
@@ -2549,7 +2549,7 @@ static void Ut_Spi_Expect_CoreClk( rcc_FreqHz_t clockHz )
 
     reportedClk = clockHz;
 
-    Rcc_Get_ClkBusClk_ExpectAndReturn( RCC_CLK_BUS_AHB1, NULL, RCC_REQUEST_OK );
+    Rcc_Get_ClkBusClk_ExpectAndReturn( RCC_CLK_BUS_AHB1, SPI_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_ClkBusClk_IgnoreArg_clkBusFreq();
     Rcc_Get_ClkBusClk_ReturnThruPtr_clkBusFreq( &reportedClk );
 }
@@ -2600,7 +2600,7 @@ static void Ut_Spi_Expect_Activation( void )
  */
 static void Ut_Spi_Expect_IrqInit( void )
 {
-    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( UT_SPI_NVIC, NULL, NVIC_REQUEST_OK );
+    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( UT_SPI_NVIC, SPI_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Set_PeriphIrq_Handler_IgnoreArg_irqHandler();
     Nvic_Set_PeriphIrq_Handler_AddCallback( Ut_Spi_Nvic_HandlerCallback );
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( UT_SPI_NVIC, UT_SPI_PRIO, NVIC_REQUEST_OK );
@@ -2678,7 +2678,7 @@ static void Ut_Spi_Expect_DmaRemaining( dma_ChannelId_t channelId, dma_DataCount
     reportedIdx                = ( reportedIdx + 1u ) % 4u;
     reportedCnt[ reportedIdx ] = remaining;
 
-    Dma_Get_DataCount_ExpectAndReturn( UT_SPI_DMA, channelId, NULL, DMA_REQUEST_OK );
+    Dma_Get_DataCount_ExpectAndReturn( UT_SPI_DMA, channelId, SPI_NULL_PTR, DMA_REQUEST_OK );
     Dma_Get_DataCount_IgnoreArg_dataCount();
     Dma_Get_DataCount_ReturnThruPtr_dataCount( &reportedCnt[ reportedIdx ] );
 }
@@ -2707,7 +2707,7 @@ static spi_Config_t Ut_Spi_Get_Config( void )
  * \brief Initializes SPI1 master without pins (data handling initialization expected by the
  *        caller).
  *
- * \param dataConfig [in]: Data handling configuration or NULL
+ * \param dataConfig [in]: Data handling configuration or SPI_NULL_PTR
  */
 static void Ut_Spi_Init_Master( const spi_DataConfig_t * const dataConfig )
 {
@@ -2726,7 +2726,7 @@ static void Ut_Spi_Init_Master( const spi_DataConfig_t * const dataConfig )
  * \brief Initializes SPI1 slave with software NSS without pins (data handling initialization
  *        expected by the caller).
  *
- * \param dataConfig [in]: Data handling configuration or NULL
+ * \param dataConfig [in]: Data handling configuration or SPI_NULL_PTR
  */
 static void Ut_Spi_Init_Slave( const spi_DataConfig_t * const dataConfig )
 {
