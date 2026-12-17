@@ -38,8 +38,8 @@ typedef enum
 /** \brief GPDMA handlers of one peripheral (registered in GPDMA module) */
 typedef struct
 {
-    gpdma_IsrErrCallback *TxErrorIsr; /**< Transmission transfer error handler */
-    gpdma_IsrErrCallback *RxErrorIsr; /**< Reception transfer error handler    */
+    gpdma_IsrErrCallback_t *TxErrorIsr; /**< Transmission transfer error handler */
+    gpdma_IsrErrCallback_t *RxErrorIsr; /**< Reception transfer error handler    */
 }   spi_DmaIsrConfig_t;
 
 
@@ -156,10 +156,10 @@ SPI_DMA_DECLARE_HANDLERS( Spi6 );
 #define SPI_DMA_FRAME_BYTES_16BIT    ( 2u )
 
 /** GPDMA errors reported to the user */
-#define SPI_DMA_ERROR_MASK           ( GPDMA_ERROR_TRANSFER      | \
-                                       GPDMA_ERROR_CONFIG_UPDATE | \
-                                       GPDMA_ERROR_CONFIG_ERROR  | \
-                                       GPDMA_ERROR_TRIG_OVERRUN    )
+#define SPI_DMA_ERROR_MASK           ( (gpdma_ErrorMaskId_t)( (uint32_t)GPDMA_ERROR_TRANSFER      | \
+                                                              (uint32_t)GPDMA_ERROR_CONFIG_UPDATE | \
+                                                              (uint32_t)GPDMA_ERROR_CONFIG_ERROR  | \
+                                                              (uint32_t)GPDMA_ERROR_TRIG_OVERRUN    ) )
 
 /* ========================== EXPORTED VARIABLES ============================ */
 
@@ -222,7 +222,7 @@ static spi_DmaDummy_t spi_DmaDummyRx = 0u;
  * \brief Checks DMA related part of the data handling configuration
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be SPI_NULL_PTR.
  *
  * \return Returns \ref SPI_REQUEST_OK if DMA identifications and priorities are valid and the
  *         transmit channel differs from the receive channel. Otherwise returns
@@ -474,7 +474,16 @@ spi_RequestState_t Spi_Dma_Check_Done( spi_PeriphId_t periphId )
 
     for( spi_DmaDir_t dmaDir = SPI_DMA_DIR_TX; ( SPI_REQUEST_OK == retState ) && ( SPI_DMA_DIR_CNT > dmaDir ); dmaDir ++ )
     {
-        const spi_FunctionState_t dirUsed = ( SPI_DMA_DIR_TX == dmaDir ) ? xferCtx->TxUsed : xferCtx->RxUsed;
+        spi_FunctionState_t dirUsed = xferCtx->RxUsed;
+
+        if( SPI_DMA_DIR_TX == dmaDir )
+        {
+            dirUsed = xferCtx->TxUsed;
+        }
+        else
+        {
+            dirUsed = xferCtx->RxUsed;
+        }
 
         if( SPI_FUNCTION_ACTIVE == dirUsed )
         {
@@ -954,8 +963,27 @@ static spi_RequestState_t Spi_Dma_Set_Request( spi_PeriphId_t periphId, spi_DmaD
     if( ( SPI_REQUEST_OK == retState ) &&
         ( SPI_DMA_DIR_CNT > dmaDir )    )
     {
-        const spi_RegValue_t reqMask  = ( SPI_DMA_DIR_TX == dmaDir ) ? SPI_CFG1_TXDMAEN : SPI_CFG1_RXDMAEN;
-        const spi_RegValue_t reqValue = ( SPI_FUNCTION_ACTIVE == reqState ) ? reqMask : 0u;
+        spi_RegValue_t reqMask = SPI_CFG1_RXDMAEN;
+
+        if( SPI_DMA_DIR_TX == dmaDir )
+        {
+            reqMask = SPI_CFG1_TXDMAEN;
+        }
+        else
+        {
+            reqMask = SPI_CFG1_RXDMAEN;
+        }
+
+        spi_RegValue_t reqValue = 0u;
+
+        if( SPI_FUNCTION_ACTIVE == reqState )
+        {
+            reqValue = reqMask;
+        }
+        else
+        {
+            reqValue = 0u;
+        }
 
         retState = Spi_Set_RegField( &periphReg->CFG1, reqMask, reqValue );
     }
@@ -1022,7 +1050,7 @@ static spi_RequestState_t Spi_Dma_Set_Stop( spi_PeriphId_t periphId, spi_DmaDir_
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
  * \param dmaDir     [in]: Data transfer direction
- * \param remaining [out]: Pointer to store the remaining block size. Must not be NULL.
+ * \param remaining [out]: Pointer to store the remaining block size. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
