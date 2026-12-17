@@ -101,12 +101,12 @@ All modes share the same `spi_XferRequest_t` and the same callbacks:
 
 Every frame occupies 1 / 2 bytes of the buffer (data size 8 / 16 bits, little endian). Buffer use depends on the direction:
 
-| Direction   | TxData                                  | RxData                                 |
-|-------------|-----------------------------------------|----------------------------------------|
-| Full-duplex | optional (NULL - zero frames are sent)  | optional (NULL - frames are discarded) |
-| Simplex TX  | required                                | ignored                                |
-| Simplex RX  | ignored                                 | required                               |
-| Half-duplex | set for transmission (RxData = NULL)    | set for reception (TxData = NULL)      |
+| Direction   | TxData                                         | RxData                                         |
+|-------------|------------------------------------------------|------------------------------------------------|
+| Full-duplex | optional (SPI_NULL_PTR - zero frames are sent) | optional (SPI_NULL_PTR - frames are discarded) |
+| Simplex TX  | required                                       | ignored                                        |
+| Simplex RX  | ignored                                        | required                                       |
+| Half-duplex | set for transmission (RxData = SPI_NULL_PTR)   | set for reception (TxData = SPI_NULL_PTR)      |
 
 STM32F4 SPI has no transfer counter and no end of transfer flag - the module counts the frames and finishes the transfer when all frames were moved, the CRC frame was received and the transmission ended (TXE = 1, BSY = 0). Hardware configuration of the directions:
 

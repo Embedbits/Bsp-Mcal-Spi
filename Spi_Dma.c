@@ -26,6 +26,14 @@
 #include "Spi.h"                            /* Module private interface       */
 #include "Dma_Port.h"                       /* DMA Mcal layer include         */
 #include "Stm32_spi.h"                      /* SPI RAL functionality          */
+/* ========================== SYMBOLIC CONSTANTS ============================ */
+
+/** Count of streams connected to one SPI request (\ref spi_DmaPeriphConfig_t) */
+#define SPI_DMA_STREAM_OPTIONS      ( 3u )
+
+/** Buffer bytes of 16-bit frame (buffer alignment) */
+#define SPI_DMA_FRAME_BYTES_16BIT   ( 2u )
+
 /* ============================== TYPEDEFS ================================== */
 
 /** \brief Direction of DMA transfer of SPI */
@@ -49,12 +57,12 @@ typedef struct
 /** \brief DMA configuration of one SPI peripheral */
 typedef struct
 {
-    spi_DmaStream_t  TxStream[ 3u ];  /**< Streams of transmit request (last one repeated if fewer exist) */
-    spi_DmaStream_t  RxStream[ 3u ];  /**< Streams of receive request (last one repeated if fewer exist)  */
-    dma_IsrCallback  TxDoneIsr;       /**< Transmit stream transfer complete handler              */
-    dma_IsrCallback  RxDoneIsr;       /**< Receive stream transfer complete handler               */
-    dma_IsrCallback  TxErrorIsr;      /**< Transmit stream transfer error handler                 */
-    dma_IsrCallback  RxErrorIsr;      /**< Receive stream transfer error handler                  */
+    spi_DmaStream_t  TxStream[ SPI_DMA_STREAM_OPTIONS ]; /**< Streams of transmit request (last one repeated) */
+    spi_DmaStream_t  RxStream[ SPI_DMA_STREAM_OPTIONS ]; /**< Streams of receive request (last one repeated) */
+    dma_IsrCallback_t  TxDoneIsr;       /**< Transmit stream transfer complete handler              */
+    dma_IsrCallback_t  RxDoneIsr;       /**< Receive stream transfer complete handler               */
+    dma_IsrCallback_t  TxErrorIsr;      /**< Transmit stream transfer error handler                 */
+    dma_IsrCallback_t  RxErrorIsr;      /**< Receive stream transfer error handler                  */
 }   spi_DmaPeriphConfig_t;
 
 
@@ -120,14 +128,6 @@ SPI_DMA_DECLARE_HANDLERS( Spi5 );
 #ifdef SPI6
 SPI_DMA_DECLARE_HANDLERS( Spi6 );
 #endif /* SPI6 */
-
-/* ========================== SYMBOLIC CONSTANTS ============================ */
-
-/** Count of streams connected to one SPI request (\ref spi_DmaPeriphConfig_t) */
-#define SPI_DMA_STREAM_OPTIONS      ( 3u )
-
-/** Buffer bytes of 16-bit frame (buffer alignment) */
-#define SPI_DMA_FRAME_BYTES_16BIT   ( 2u )
 
 /* =============================== MACROS =================================== */
 
@@ -235,7 +235,7 @@ static spi_DmaDummy_t spi_DmaDummyRx = 0u;
  *        a stream)
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be SPI_NULL_PTR.
  *
  * \return Returns \ref SPI_REQUEST_OK if the configuration is valid. Otherwise returns
  *         \ref SPI_REQUEST_ERROR.
@@ -377,8 +377,16 @@ spi_RequestState_t Spi_Dma_XferStart( spi_PeriphId_t periphId )
     if( ( SPI_REQUEST_OK      == retState        ) &&
         ( SPI_FUNCTION_ACTIVE == xferCtx->RxUsed )    )
     {
-        const dma_DataCount_t rxCount = ( SPI_FUNCTION_ACTIVE == xferCtx->RxStopUsed ) ? ( (dma_DataCount_t)xferCtx->Request.XferSize - 1u )
-                                                                                         : (dma_DataCount_t)xferCtx->Request.XferSize;
+        dma_DataCount_t rxCount = (dma_DataCount_t)xferCtx->Request.XferSize;
+
+        if( SPI_FUNCTION_ACTIVE == xferCtx->RxStopUsed )
+        {
+            rxCount = (dma_DataCount_t)xferCtx->Request.XferSize - 1u;
+        }
+        else
+        {
+            rxCount = (dma_DataCount_t)xferCtx->Request.XferSize;
+        }
 
         if( 0u < rxCount )
         {
@@ -465,8 +473,16 @@ spi_RequestState_t Spi_Dma_XferRun( spi_PeriphId_t periphId )
 
     if( SPI_REQUEST_OK == retState )
     {
-        const spi_IsrItMask_t itMask = ( SPI_FUNCTION_ACTIVE == xferCtx->CpuRxTail ) ? ( SPI_ISR_IT_EVENTS | SPI_ISR_IT_RXNE )
-                                                                                      : SPI_ISR_IT_EVENTS;
+        spi_IsrItMask_t itMask = SPI_ISR_IT_EVENTS;
+
+        if( SPI_FUNCTION_ACTIVE == xferCtx->CpuRxTail )
+        {
+            itMask = (spi_IsrItMask_t)SPI_ISR_IT_EVENTS | (spi_IsrItMask_t)SPI_ISR_IT_RXNE;
+        }
+        else
+        {
+            itMask = SPI_ISR_IT_EVENTS;
+        }
 
         retState = Spi_Isr_Set_ItStart( periphId, itMask );
 
@@ -582,7 +598,7 @@ spi_RequestState_t Spi_Dma_Check_Done( spi_PeriphId_t periphId )
  * \param periphId    [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
  * \param dmaDir      [in]: Direction, value from \ref spi_DmaDir_t
  * \param dmaCode     [in]: Item of \ref spi_TxDma_t / \ref spi_RxDma_t (encoded DMA stream)
- * \param channelSel [out]: Pointer to store channel selection of the stream. Must not be NULL.
+ * \param channelSel [out]: Pointer to store channel selection of the stream. Must not be SPI_NULL_PTR.
  *
  * \return Returns \ref SPI_REQUEST_OK if the stream is connected to the request. Otherwise
  *         returns \ref SPI_REQUEST_ERROR.
@@ -599,8 +615,16 @@ static spi_RequestState_t Spi_Dma_Get_Stream( spi_PeriphId_t periphId, spi_DmaDi
         ( codePeriph      == (uint32_t)periphId ) &&
         ( SPI_NULL_PTR    != channelSel         )    )
     {
-        const spi_DmaStream_t * const streams = ( SPI_DMA_DIR_TX == dmaDir ) ? spi_DmaPeriphConfig[ periphId ].TxStream
-                                                                            : spi_DmaPeriphConfig[ periphId ].RxStream;
+        const spi_DmaStream_t *streams = spi_DmaPeriphConfig[ periphId ].RxStream;
+
+        if( SPI_DMA_DIR_TX == dmaDir )
+        {
+            streams = spi_DmaPeriphConfig[ periphId ].TxStream;
+        }
+        else
+        {
+            streams = spi_DmaPeriphConfig[ periphId ].RxStream;
+        }
 
         for( uint32_t streamIdx = 0u; SPI_DMA_STREAM_OPTIONS > streamIdx; streamIdx ++ )
         {
@@ -747,7 +771,14 @@ static spi_RequestState_t Spi_Dma_Set_ChannelInit( spi_PeriphId_t periphId, spi_
             /* Transfer error interrupt could not be enabled */
         }
 
-        retState = ( DMA_REQUEST_OK == dmaState ) ? SPI_REQUEST_OK : SPI_REQUEST_ERROR;
+        if( DMA_REQUEST_OK == dmaState )
+        {
+            retState = SPI_REQUEST_OK;
+        }
+        else
+        {
+            retState = SPI_REQUEST_ERROR;
+        }
     }
     else
     {
@@ -878,10 +909,19 @@ static spi_RequestState_t Spi_Dma_Set_Transfer( spi_PeriphId_t periphId, spi_Dma
         ( SPI_FUNCTION_ACTIVE == spi_DmaChannelState[ periphId ][ dmaDir ].Initialized )    )
     {
         spi_DmaChannelState_t * const chState  = &spi_DmaChannelState[ periphId ][ dmaDir ];
-        const dma_TransferSize_t      xferSize = ( SPI_DMA_FRAME_BYTES_16BIT == xferCtx->FrameBytes ) ? DMA_TRANSFER_SIZE_16BIT : DMA_TRANSFER_SIZE_8BIT;
+        dma_TransferSize_t      xferSize = DMA_TRANSFER_SIZE_8BIT;
         dma_MemoryAddrInc_t           addrInc  = DMA_MEMORY_ADDR_INCREMENT;
         dma_MemoryAddr_t              memAddr  = 0u;
         dma_RequestState_t            dmaState = DMA_REQUEST_ERROR;
+
+        if( SPI_DMA_FRAME_BYTES_16BIT == xferCtx->FrameBytes )
+        {
+            xferSize = DMA_TRANSFER_SIZE_16BIT;
+        }
+        else
+        {
+            xferSize = DMA_TRANSFER_SIZE_8BIT;
+        }
 
         if( SPI_DMA_DIR_TX == dmaDir )
         {
@@ -959,7 +999,14 @@ static spi_RequestState_t Spi_Dma_Set_Transfer( spi_PeriphId_t periphId, spi_Dma
             /* Configuration failed */
         }
 
-        retState = ( DMA_REQUEST_OK == dmaState ) ? SPI_REQUEST_OK : SPI_REQUEST_ERROR;
+        if( DMA_REQUEST_OK == dmaState )
+        {
+            retState = SPI_REQUEST_OK;
+        }
+        else
+        {
+            retState = SPI_REQUEST_ERROR;
+        }
     }
     else
     {
@@ -989,8 +1036,27 @@ static spi_RequestState_t Spi_Dma_Set_Request( spi_PeriphId_t periphId, spi_DmaD
 
     if( ( SPI_REQUEST_OK == retState ) && ( SPI_DMA_DIR_CNT > dmaDir ) )
     {
-        const spi_RegValue_t reqMask  = ( SPI_DMA_DIR_TX == dmaDir ) ? SPI_CR2_TXDMAEN : SPI_CR2_RXDMAEN;
-        const spi_RegValue_t reqValue = ( SPI_FUNCTION_ACTIVE == reqState ) ? reqMask : 0u;
+        spi_RegValue_t reqMask = SPI_CR2_RXDMAEN;
+
+        if( SPI_DMA_DIR_TX == dmaDir )
+        {
+            reqMask = SPI_CR2_TXDMAEN;
+        }
+        else
+        {
+            reqMask = SPI_CR2_RXDMAEN;
+        }
+
+        spi_RegValue_t reqValue = 0u;
+
+        if( SPI_FUNCTION_ACTIVE == reqState )
+        {
+            reqValue = reqMask;
+        }
+        else
+        {
+            reqValue = 0u;
+        }
 
         retState = Spi_Set_RegField( &periphReg->CR2, reqMask, reqValue );
     }

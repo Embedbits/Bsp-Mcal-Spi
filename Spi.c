@@ -326,7 +326,7 @@ spi_ModuleVersion_t Spi_Get_ModuleVersion( void )
  *        delayed SCK feedback"): master with SCK pin is refused if the pin speed is too slow for
  *        the kernel clock (see \ref spi_PinSpeed_t).
  *
- * \param spiConfig [in]: Pointer to configuration structure. Must not be NULL.
+ * \param spiConfig [in]: Pointer to configuration structure. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -643,7 +643,7 @@ void Spi_Task( void )
  * full-duplex, Motorola format, software NSS (active low, no pulse), no data handling, pins not
  * configured, high pin speed.
  *
- * \param spiConfig [out]: Pointer to configuration structure. Must not be NULL.
+ * \param spiConfig [out]: Pointer to configuration structure. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -694,7 +694,7 @@ spi_RequestState_t Spi_Get_DefaultConfig( spi_Config_t * const spiConfig )
  *
  * \param periphId     [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
  * \param periphState [out]: Pointer to store the activation state (\ref spi_FlagState_t).
- *                           Must not be NULL.
+ *                           Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -766,7 +766,16 @@ spi_RequestState_t Spi_Set_Mode( spi_PeriphId_t periphId, spi_Mode_t mode )
     if( SPI_REQUEST_OK == retState )
     {
         const spi_RegValue_t softNss = READ_BIT( spi_PeriphConf[ periphId ].PeriphReg->CR1, SPI_CR1_SSM );
-        const spi_NssMode_t  nssMode = ( 0u != softNss ) ? SPI_NSS_MODE_SOFT : SPI_NSS_MODE_HARD;
+        spi_NssMode_t  nssMode = SPI_NSS_MODE_HARD;
+
+        if( 0u != softNss )
+        {
+            nssMode = SPI_NSS_MODE_SOFT;
+        }
+        else
+        {
+            nssMode = SPI_NSS_MODE_HARD;
+        }
 
         /* Device errata: SCK pin configured by Spi_Init() has to be fast enough for a master */
         if( ( SPI_MODE_MASTER     == mode                                     ) &&
@@ -821,7 +830,7 @@ spi_RequestState_t Spi_Set_Mode( spi_PeriphId_t periphId, spi_Mode_t mode )
  * \brief Reads master / slave role
  *
  * \param periphId [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param mode    [out]: Pointer to store the role (\ref spi_Mode_t). Must not be NULL.
+ * \param mode    [out]: Pointer to store the role (\ref spi_Mode_t). Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -929,7 +938,7 @@ spi_RequestState_t Spi_Set_BusFreq( spi_PeriphId_t periphId, spi_FreqHz_t busFre
  * \brief Returns SCK frequency (APB clock divided by the configured prescaler)
  *
  * \param periphId [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param busFreq [out]: Pointer to store the SCK frequency in Hz. Must not be NULL.
+ * \param busFreq [out]: Pointer to store the SCK frequency in Hz. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1004,7 +1013,14 @@ spi_RequestState_t Spi_Set_ClockMode( spi_PeriphId_t periphId, spi_ClockMode_t c
                                                                     (gpio_PinId_t)SPI_BIT_MASK_DECODE_PIN( sckPin ),
                                                                     Spi_Get_SckPull( clockMode ) );
 
-            retState = ( GPIO_REQUEST_OK == gpioState ) ? SPI_REQUEST_OK : SPI_REQUEST_ERROR;
+            if( GPIO_REQUEST_OK == gpioState )
+            {
+                retState = SPI_REQUEST_OK;
+            }
+            else
+            {
+                retState = SPI_REQUEST_ERROR;
+            }
         }
         else
         {
@@ -1024,7 +1040,7 @@ spi_RequestState_t Spi_Set_ClockMode( spi_PeriphId_t periphId, spi_ClockMode_t c
  * \brief Reads clock polarity and phase
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param clockMode [out]: Pointer to store the clock mode (\ref spi_ClockMode_t). Must not be NULL.
+ * \param clockMode [out]: Pointer to store the clock mode (\ref spi_ClockMode_t). Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1097,7 +1113,16 @@ spi_RequestState_t Spi_Set_DataSize( spi_PeriphId_t periphId, spi_DataSize_t dat
         SPI_TypeDef * const  periphReg  = spi_PeriphConf[ periphId ].PeriphReg;
         const spi_RegValue_t crcEnabled = READ_BIT( periphReg->CR1, SPI_CR1_CRCEN );
         const spi_RegValue_t crcPoly    = READ_BIT( periphReg->CRCPR, SPI_CRCPR_MASK );
-        const spi_RegValue_t sizeValue  = ( SPI_DATA_SIZE_16BIT == dataSize ) ? LL_SPI_DATAWIDTH_16BIT : LL_SPI_DATAWIDTH_8BIT;
+        spi_RegValue_t sizeValue = LL_SPI_DATAWIDTH_8BIT;
+
+        if( SPI_DATA_SIZE_16BIT == dataSize )
+        {
+            sizeValue = LL_SPI_DATAWIDTH_16BIT;
+        }
+        else
+        {
+            sizeValue = LL_SPI_DATAWIDTH_8BIT;
+        }
 
         if( ( 0u                  == crcEnabled                ) ||
             ( SPI_DATA_SIZE_16BIT == dataSize                  ) ||
@@ -1125,7 +1150,7 @@ spi_RequestState_t Spi_Set_DataSize( spi_PeriphId_t periphId, spi_DataSize_t dat
  * \brief Reads size of data frame
  *
  * \param periphId  [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param dataSize [out]: Pointer to store the data size (\ref spi_DataSize_t). Must not be NULL.
+ * \param dataSize [out]: Pointer to store the data size (\ref spi_DataSize_t). Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1139,8 +1164,16 @@ spi_RequestState_t Spi_Get_DataSize( spi_PeriphId_t periphId, spi_DataSize_t * c
     {
         const spi_RegValue_t regValue = READ_BIT( spi_PeriphConf[ periphId ].PeriphReg->CR1, SPI_CR1_DFF );
 
-        *dataSize = ( 0u != regValue ) ? SPI_DATA_SIZE_16BIT : SPI_DATA_SIZE_8BIT;
-        retState  = SPI_REQUEST_OK;
+        if( 0u != regValue )
+        {
+            *dataSize = SPI_DATA_SIZE_16BIT;
+        }
+        else
+        {
+            *dataSize = SPI_DATA_SIZE_8BIT;
+        }
+
+        retState = SPI_REQUEST_OK;
     }
     else
     {
@@ -1178,7 +1211,16 @@ spi_RequestState_t Spi_Set_BitOrder( spi_PeriphId_t periphId, spi_BitOrder_t bit
 
     if( SPI_REQUEST_OK == retState )
     {
-        const spi_RegValue_t orderValue = ( SPI_BIT_ORDER_LSB_FIRST == bitOrder ) ? LL_SPI_LSB_FIRST : LL_SPI_MSB_FIRST;
+        spi_RegValue_t orderValue = LL_SPI_MSB_FIRST;
+
+        if( SPI_BIT_ORDER_LSB_FIRST == bitOrder )
+        {
+            orderValue = LL_SPI_LSB_FIRST;
+        }
+        else
+        {
+            orderValue = LL_SPI_MSB_FIRST;
+        }
 
         retState = Spi_Set_RegField( &spi_PeriphConf[ periphId ].PeriphReg->CR1, SPI_CR1_LSBFIRST, orderValue );
     }
@@ -1195,7 +1237,7 @@ spi_RequestState_t Spi_Set_BitOrder( spi_PeriphId_t periphId, spi_BitOrder_t bit
  * \brief Reads bit order of data frame
  *
  * \param periphId  [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param bitOrder [out]: Pointer to store the bit order (\ref spi_BitOrder_t). Must not be NULL.
+ * \param bitOrder [out]: Pointer to store the bit order (\ref spi_BitOrder_t). Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1209,8 +1251,16 @@ spi_RequestState_t Spi_Get_BitOrder( spi_PeriphId_t periphId, spi_BitOrder_t * c
     {
         const spi_RegValue_t regValue = READ_BIT( spi_PeriphConf[ periphId ].PeriphReg->CR1, SPI_CR1_LSBFIRST );
 
-        *bitOrder = ( 0u != regValue ) ? SPI_BIT_ORDER_LSB_FIRST : SPI_BIT_ORDER_MSB_FIRST;
-        retState  = SPI_REQUEST_OK;
+        if( 0u != regValue )
+        {
+            *bitOrder = SPI_BIT_ORDER_LSB_FIRST;
+        }
+        else
+        {
+            *bitOrder = SPI_BIT_ORDER_MSB_FIRST;
+        }
+
+        retState = SPI_REQUEST_OK;
     }
     else
     {
@@ -1275,7 +1325,7 @@ spi_RequestState_t Spi_Set_Direction( spi_PeriphId_t periphId, spi_Direction_t d
  * \brief Reads communication direction
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param direction [out]: Pointer to store the direction (\ref spi_Direction_t). Must not be NULL.
+ * \param direction [out]: Pointer to store the direction (\ref spi_Direction_t). Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1344,7 +1394,7 @@ spi_RequestState_t Spi_Set_FrameFormat( spi_PeriphId_t periphId, spi_FrameFormat
  *
  * \param periphId     [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
  * \param frameFormat [out]: Pointer to store the frame format (\ref spi_FrameFormat_t). Must not
- *                           be NULL.
+ *                           be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1358,8 +1408,16 @@ spi_RequestState_t Spi_Get_FrameFormat( spi_PeriphId_t periphId, spi_FrameFormat
     {
         const spi_RegValue_t regValue = READ_BIT( spi_PeriphConf[ periphId ].PeriphReg->CR2, SPI_CR2_FRF );
 
-        *frameFormat = ( 0u != regValue ) ? SPI_FRAME_FORMAT_TI : SPI_FRAME_FORMAT_MOTOROLA;
-        retState     = SPI_REQUEST_OK;
+        if( 0u != regValue )
+        {
+            *frameFormat = SPI_FRAME_FORMAT_TI;
+        }
+        else
+        {
+            *frameFormat = SPI_FRAME_FORMAT_MOTOROLA;
+        }
+
+        retState = SPI_REQUEST_OK;
     }
     else
     {
@@ -1386,7 +1444,7 @@ spi_RequestState_t Spi_Get_FrameFormat( spi_PeriphId_t periphId, spi_FrameFormat
  *        register is modified.
  *
  * \param periphId  [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param nssConfig [in]: Pointer to NSS configuration. Must not be NULL, polarity has to be
+ * \param nssConfig [in]: Pointer to NSS configuration. Must not be SPI_NULL_PTR, polarity has to be
  *                        low and pulse inactive.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
@@ -1434,7 +1492,7 @@ spi_RequestState_t Spi_Set_NssConfig( spi_PeriphId_t periphId, const spi_NssConf
  * \brief Reads NSS management configuration
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param nssConfig [out]: Pointer to store the NSS configuration. Must not be NULL.
+ * \param nssConfig [out]: Pointer to store the NSS configuration. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1448,7 +1506,15 @@ spi_RequestState_t Spi_Get_NssConfig( spi_PeriphId_t periphId, spi_NssConfig_t *
     {
         const spi_RegValue_t regValue = READ_BIT( spi_PeriphConf[ periphId ].PeriphReg->CR1, SPI_CR1_SSM );
 
-        nssConfig->Mode     = ( 0u != regValue ) ? SPI_NSS_MODE_SOFT : SPI_NSS_MODE_HARD;
+        if( 0u != regValue )
+        {
+            nssConfig->Mode = SPI_NSS_MODE_SOFT;
+        }
+        else
+        {
+            nssConfig->Mode = SPI_NSS_MODE_HARD;
+        }
+
         nssConfig->Polarity = SPI_NSS_POLARITY_LOW;
         nssConfig->Pulse    = SPI_FUNCTION_INACTIVE;
 
@@ -1499,8 +1565,8 @@ spi_RequestState_t Spi_Set_MasterTiming( spi_PeriphId_t periphId, spi_IdleCycles
  * \brief Reads master idle timing (always zero cycles on STM32F4)
  *
  * \param periphId       [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param interDataIdle [out]: Pointer to store idle cycles between frames. Must not be NULL.
- * \param ssIdle        [out]: Pointer to store idle cycles after NSS activation. Must not be NULL.
+ * \param interDataIdle [out]: Pointer to store idle cycles between frames. Must not be SPI_NULL_PTR.
+ * \param ssIdle        [out]: Pointer to store idle cycles after NSS activation. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1546,7 +1612,7 @@ spi_RequestState_t Spi_Get_MasterTiming( spi_PeriphId_t periphId, spi_IdleCycles
  *
  * \param periphId  [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
  * \param crcConfig [in]: Pointer to CRC configuration (see \ref spi_CrcConfig_t for allowed
- *                        values). Must not be NULL.
+ *                        values). Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1578,7 +1644,16 @@ spi_RequestState_t Spi_Set_CrcConfig( spi_PeriphId_t periphId, const spi_CrcConf
     if( ( SPI_REQUEST_OK      == retState         ) &&
         ( SPI_FUNCTION_ACTIVE == crcConfig->State )    )
     {
-        const spi_RegValue_t crcBits = ( SPI_DATA_SIZE_16BIT == dataSize ) ? SPI_CRC_BITS_16 : SPI_CRC_BITS_8;
+        spi_RegValue_t crcBits = SPI_CRC_BITS_8;
+
+        if( SPI_DATA_SIZE_16BIT == dataSize )
+        {
+            crcBits = SPI_CRC_BITS_16;
+        }
+        else
+        {
+            crcBits = SPI_CRC_BITS_8;
+        }
 
         if( ( dataSize               == crcConfig->Size                    ) &&
             ( 0u                     != ( crcConfig->Polynomial & SPI_CRC_POLY_ODD_MASK ) ) &&
@@ -1621,7 +1696,7 @@ spi_RequestState_t Spi_Set_CrcConfig( spi_PeriphId_t periphId, const spi_CrcConf
  * \brief Reads hardware CRC configuration
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param crcConfig [out]: Pointer to store the CRC configuration. Must not be NULL.
+ * \param crcConfig [out]: Pointer to store the CRC configuration. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1636,8 +1711,24 @@ spi_RequestState_t Spi_Get_CrcConfig( spi_PeriphId_t periphId, spi_CrcConfig_t *
         SPI_TypeDef * const  periphReg = spi_PeriphConf[ periphId ].PeriphReg;
         const spi_RegValue_t cr1Value  = LL_SPI_ReadReg( periphReg, CR1 );
 
-        crcConfig->State      = ( 0u != ( SPI_CR1_CRCEN & cr1Value ) ) ? SPI_FUNCTION_ACTIVE : SPI_FUNCTION_INACTIVE;
-        crcConfig->Size       = ( 0u != ( SPI_CR1_DFF   & cr1Value ) ) ? SPI_DATA_SIZE_16BIT : SPI_DATA_SIZE_8BIT;
+        if( 0u != ( SPI_CR1_CRCEN & cr1Value ) )
+        {
+            crcConfig->State = SPI_FUNCTION_ACTIVE;
+        }
+        else
+        {
+            crcConfig->State = SPI_FUNCTION_INACTIVE;
+        }
+
+        if( 0u != ( SPI_CR1_DFF & cr1Value ) )
+        {
+            crcConfig->Size = SPI_DATA_SIZE_16BIT;
+        }
+        else
+        {
+            crcConfig->Size = SPI_DATA_SIZE_8BIT;
+        }
+
         crcConfig->Polynomial = (spi_CrcPoly_t)LL_SPI_GetCRCPolynomial( periphReg );
         crcConfig->InitValue  = SPI_CRC_INIT_ALL_ZERO;
 
@@ -1656,8 +1747,8 @@ spi_RequestState_t Spi_Get_CrcConfig( spi_PeriphId_t periphId, spi_CrcConfig_t *
  * \brief Reads CRC calculated by transmitter and receiver (valid after the end of transfer)
  *
  * \param periphId [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param txCrc   [out]: Pointer to store the transmitter CRC. Must not be NULL.
- * \param rxCrc   [out]: Pointer to store the receiver CRC. Must not be NULL.
+ * \param txCrc   [out]: Pointer to store the transmitter CRC. Must not be SPI_NULL_PTR.
+ * \param rxCrc   [out]: Pointer to store the receiver CRC. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1697,7 +1788,7 @@ spi_RequestState_t Spi_Get_CrcValue( spi_PeriphId_t periphId, spi_CrcValue_t * c
  *        is modified.
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration (copied). Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration (copied). Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1743,7 +1834,7 @@ spi_RequestState_t Spi_Set_DataConfig( spi_PeriphId_t periphId, const spi_DataCo
  * \brief Returns data handling configuration
  *
  * \param periphId    [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param dataConfig [out]: Pointer to store the configuration. Must not be NULL.
+ * \param dataConfig [out]: Pointer to store the configuration. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise (also if data handling is not initialized)
@@ -1784,7 +1875,7 @@ spi_RequestState_t Spi_Get_DataConfig( spi_PeriphId_t periphId, spi_DataConfig_t
  *
  * \param periphId    [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
  * \param xferRequest [in]: Pointer to transfer request (copied, buffers are not). Must not be
- *                          NULL, see \ref spi_XferRequest_t for the rules.
+ *                          SPI_NULL_PTR, see \ref spi_XferRequest_t for the rules.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if the transfer was started.
  *         Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -1835,20 +1926,85 @@ spi_RequestState_t Spi_Set_XferStart( spi_PeriphId_t periphId, const spi_XferReq
         spi_XferContext_t * const      xferCtx   = &spi_XferContext[ periphId ];
         const spi_XferModeIf_t * const modeIf    = &spi_XferModeLut[ xferCtx->Config.XferMode ];
         const spi_Direction_t          direction = spi_PeriphRuntime[ periphId ].Direction;
-        const spi_FunctionState_t      isMaster  = ( SPI_MODE_MASTER == mode ) ? SPI_FUNCTION_ACTIVE : SPI_FUNCTION_INACTIVE;
-        const spi_FunctionState_t      halfTx    = ( ( SPI_DIRECTION_HALF_DUPLEX == direction ) && ( SPI_NULL_PTR != xferRequest->TxData ) ) ? SPI_FUNCTION_ACTIVE : SPI_FUNCTION_INACTIVE;
-        const spi_FunctionState_t      halfRx    = ( ( SPI_DIRECTION_HALF_DUPLEX == direction ) && ( SPI_NULL_PTR == xferRequest->TxData ) ) ? SPI_FUNCTION_ACTIVE : SPI_FUNCTION_INACTIVE;
+        spi_FunctionState_t      isMaster = SPI_FUNCTION_INACTIVE;
+
+        if( SPI_MODE_MASTER == mode )
+        {
+            isMaster = SPI_FUNCTION_ACTIVE;
+        }
+        else
+        {
+            isMaster = SPI_FUNCTION_INACTIVE;
+        }
+
+        spi_FunctionState_t      halfTx = SPI_FUNCTION_INACTIVE;
+
+        if( ( SPI_DIRECTION_HALF_DUPLEX == direction ) && ( SPI_NULL_PTR != xferRequest->TxData ) )
+        {
+            halfTx = SPI_FUNCTION_ACTIVE;
+        }
+        else
+        {
+            halfTx = SPI_FUNCTION_INACTIVE;
+        }
+
+        spi_FunctionState_t      halfRx = SPI_FUNCTION_INACTIVE;
+
+        if( ( SPI_DIRECTION_HALF_DUPLEX == direction ) && ( SPI_NULL_PTR == xferRequest->TxData ) )
+        {
+            halfRx = SPI_FUNCTION_ACTIVE;
+        }
+        else
+        {
+            halfRx = SPI_FUNCTION_INACTIVE;
+        }
 
         xferCtx->Request     = *xferRequest;
-        xferCtx->FrameBytes  = ( SPI_DATA_SIZE_16BIT == dataSize ) ? SPI_FRAME_BYTES_16BIT : SPI_FRAME_BYTES_8BIT;
-        xferCtx->InFlightMax = ( SPI_FUNCTION_ACTIVE == isMaster ) ? SPI_IN_FLIGHT_MASTER : SPI_IN_FLIGHT_SLAVE;
+
+        if( SPI_DATA_SIZE_16BIT == dataSize )
+        {
+            xferCtx->FrameBytes = SPI_FRAME_BYTES_16BIT;
+        }
+        else
+        {
+            xferCtx->FrameBytes = SPI_FRAME_BYTES_8BIT;
+        }
+
+        if( SPI_FUNCTION_ACTIVE == isMaster )
+        {
+            xferCtx->InFlightMax = SPI_IN_FLIGHT_MASTER;
+        }
+        else
+        {
+            xferCtx->InFlightMax = SPI_IN_FLIGHT_SLAVE;
+        }
+
         xferCtx->TxIdx       = 0u;
         xferCtx->RxIdx       = 0u;
         xferCtx->XferError   = SPI_XFER_ERROR_NONE;
         xferCtx->TxUsed      = SPI_FUNCTION_INACTIVE;
         xferCtx->RxUsed      = SPI_FUNCTION_INACTIVE;
-        xferCtx->CrcUsed     = ( 0u != LL_SPI_IsEnabledCRC( periphReg ) ) ? SPI_FUNCTION_ACTIVE : SPI_FUNCTION_INACTIVE;
-        xferCtx->CrcCheck    = ( SPI_DIRECTION_SIMPLEX_TX != direction ) ? xferCtx->CrcUsed : SPI_FUNCTION_INACTIVE;
+
+        const uint32_t crcEnabled = LL_SPI_IsEnabledCRC( periphReg );
+
+        if( 0u != crcEnabled )
+        {
+            xferCtx->CrcUsed = SPI_FUNCTION_ACTIVE;
+        }
+        else
+        {
+            xferCtx->CrcUsed = SPI_FUNCTION_INACTIVE;
+        }
+
+        if( SPI_DIRECTION_SIMPLEX_TX != direction )
+        {
+            xferCtx->CrcCheck = xferCtx->CrcUsed;
+        }
+        else
+        {
+            xferCtx->CrcCheck = SPI_FUNCTION_INACTIVE;
+        }
+
         xferCtx->CrcNext     = SPI_FUNCTION_INACTIVE;
         xferCtx->RxStopUsed  = SPI_FUNCTION_INACTIVE;
         xferCtx->RxStopped   = SPI_FUNCTION_INACTIVE;
@@ -2074,7 +2230,7 @@ spi_RequestState_t Spi_Set_XferStop( spi_PeriphId_t periphId )
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
  * \param xferState [out]: Pointer to store the state - \ref SPI_FUNCTION_ACTIVE while the transfer
- *                         is running. Must not be NULL.
+ *                         is running. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -2103,7 +2259,7 @@ spi_RequestState_t Spi_Get_XferState( spi_PeriphId_t periphId, spi_FunctionState
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
  * \param xferError [out]: Pointer to store the error - \ref SPI_XFER_ERROR_NONE if the last
- *                         transfer finished successfully. Must not be NULL.
+ *                         transfer finished successfully. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -2148,7 +2304,14 @@ spi_RequestState_t Spi_Set_IrqPriority( spi_PeriphId_t periphId, spi_IrqPrio_t i
     {
         const nvic_RequestState_t nvicState = Nvic_Set_PeriphIrq_Prio( spi_PeriphConf[ periphId ].PeriphNvic, irqPrio );
 
-        retState = ( NVIC_REQUEST_OK == nvicState ) ? SPI_REQUEST_OK : SPI_REQUEST_ERROR;
+        if( NVIC_REQUEST_OK == nvicState )
+        {
+            retState = SPI_REQUEST_OK;
+        }
+        else
+        {
+            retState = SPI_REQUEST_ERROR;
+        }
     }
     else
     {
@@ -2163,7 +2326,7 @@ spi_RequestState_t Spi_Set_IrqPriority( spi_PeriphId_t periphId, spi_IrqPrio_t i
  * \brief Reads priority of SPI interrupt
  *
  * \param periphId [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param irqPrio [out]: Pointer to store the interrupt priority. Must not be NULL.
+ * \param irqPrio [out]: Pointer to store the interrupt priority. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -2205,7 +2368,7 @@ spi_RequestState_t Spi_Get_IrqPriority( spi_PeriphId_t periphId, spi_IrqPrio_t *
  * \brief Returns registers of SPI peripheral
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param periphReg [out]: Pointer to store the register pointer. Must not be NULL.
+ * \param periphReg [out]: Pointer to store the register pointer. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -2233,7 +2396,7 @@ spi_RequestState_t Spi_Get_PeriphReg( spi_PeriphId_t periphId, SPI_TypeDef ** co
  * \brief Returns data handling context of SPI peripheral
  *
  * \param periphId     [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param xferContext [out]: Pointer to store the context pointer. Must not be NULL.
+ * \param xferContext [out]: Pointer to store the context pointer. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -2260,7 +2423,7 @@ spi_RequestState_t Spi_Get_XferContext( spi_PeriphId_t periphId, spi_XferContext
 /**
  * \brief Writes register field and verifies it by read-back
  *
- * \param regAddr    [in]: Pointer to the register. Must not be NULL.
+ * \param regAddr    [in]: Pointer to the register. Must not be SPI_NULL_PTR.
  * \param fieldMask  [in]: Mask of the modified field(s)
  * \param fieldValue [in]: Value of the field(s), bits out of fieldMask are ignored
  *
@@ -2613,7 +2776,16 @@ spi_RequestState_t Spi_Set_XferFinish( spi_PeriphId_t periphId )
             /* Transmission is finished: stopped master reception is already finished, slave
                which received all frames is finished too (BSY may stay set in slave mode -
                device errata, it is checked by slave transmit only transfers only, see below) */
-            const spi_FunctionState_t isSlave = ( 0u == READ_BIT( periphReg->CR1, SPI_CR1_MSTR ) ) ? SPI_FUNCTION_ACTIVE : SPI_FUNCTION_INACTIVE;
+            spi_FunctionState_t isSlave = SPI_FUNCTION_INACTIVE;
+
+            if( 0u == READ_BIT( periphReg->CR1, SPI_CR1_MSTR ) )
+            {
+                isSlave = SPI_FUNCTION_ACTIVE;
+            }
+            else
+            {
+                isSlave = SPI_FUNCTION_INACTIVE;
+            }
 
             if( ( SPI_XFER_ERROR_NONE   == errorId             ) &&
                 ( SPI_FUNCTION_INACTIVE == xferCtx->RxStopUsed ) &&
@@ -2634,8 +2806,17 @@ spi_RequestState_t Spi_Set_XferFinish( spi_PeriphId_t periphId )
                     /* Master or CRC frame is transmitted */
                 }
 
-                const spi_FunctionState_t txIdle = ( SPI_XFER_ERROR_NONE == errorId ) ? Spi_Get_FlagWait( periphId, ( LL_SPI_SR_TXE | LL_SPI_SR_BSY ), LL_SPI_SR_TXE )
-                                                                                       : SPI_FUNCTION_INACTIVE;
+                spi_FunctionState_t txIdle = SPI_FUNCTION_INACTIVE;
+
+                if( SPI_XFER_ERROR_NONE == errorId )
+                {
+                    txIdle = Spi_Get_FlagWait( periphId, ( LL_SPI_SR_TXE | LL_SPI_SR_BSY ), LL_SPI_SR_TXE );
+                }
+                else
+                {
+                    /* Error was detected before */
+                    txIdle = SPI_FUNCTION_INACTIVE;
+                }
 
                 if( SPI_FUNCTION_ACTIVE != txIdle )
                 {
@@ -2651,9 +2832,11 @@ spi_RequestState_t Spi_Set_XferFinish( spi_PeriphId_t periphId )
                 /* Error was detected or transmission is not used */
             }
 
-            if( ( SPI_XFER_ERROR_NONE == errorId                          ) &&
-                ( SPI_FUNCTION_ACTIVE == xferCtx->CrcCheck                ) &&
-                ( 0u                  != LL_SPI_IsActiveFlag_CRCERR( periphReg ) )    )
+            const uint32_t crcError = LL_SPI_IsActiveFlag_CRCERR( periphReg );
+
+            if( ( SPI_XFER_ERROR_NONE == errorId           ) &&
+                ( SPI_FUNCTION_ACTIVE == xferCtx->CrcCheck ) &&
+                ( 0u                  != crcError          )    )
             {
                 errorId = SPI_XFER_ERROR_CRC;
             }
@@ -2979,28 +3162,60 @@ static spi_RequestState_t Spi_Check_XferRequest( spi_PeriphId_t periphId, const 
 
     if( SPI_REQUEST_OK == retState )
     {
-        const spi_FunctionState_t txSet = ( SPI_NULL_PTR != xferRequest->TxData ) ? SPI_FUNCTION_ACTIVE : SPI_FUNCTION_INACTIVE;
-        const spi_FunctionState_t rxSet = ( SPI_NULL_PTR != xferRequest->RxData ) ? SPI_FUNCTION_ACTIVE : SPI_FUNCTION_INACTIVE;
+        spi_FunctionState_t txSet = SPI_FUNCTION_INACTIVE;
+
+        if( SPI_NULL_PTR != xferRequest->TxData )
+        {
+            txSet = SPI_FUNCTION_ACTIVE;
+        }
+        else
+        {
+            txSet = SPI_FUNCTION_INACTIVE;
+        }
+
+        spi_FunctionState_t rxSet = SPI_FUNCTION_INACTIVE;
         spi_FunctionState_t       bufOk = SPI_FUNCTION_INACTIVE;
 
-        switch( direction )
+        if( SPI_NULL_PTR != xferRequest->RxData )
         {
-            case SPI_DIRECTION_FULL_DUPLEX:
-                bufOk = ( ( SPI_FUNCTION_ACTIVE == txSet ) || ( SPI_FUNCTION_ACTIVE == rxSet ) ) ? SPI_FUNCTION_ACTIVE : SPI_FUNCTION_INACTIVE;
-                break;
+            rxSet = SPI_FUNCTION_ACTIVE;
+        }
+        else
+        {
+            rxSet = SPI_FUNCTION_INACTIVE;
+        }
 
-            case SPI_DIRECTION_SIMPLEX_TX:
-                bufOk = txSet;
-                break;
-
-            case SPI_DIRECTION_SIMPLEX_RX:
+        if( SPI_DIRECTION_FULL_DUPLEX == direction )
+        {
+            /* At least one buffer */
+            if( SPI_FUNCTION_ACTIVE == txSet )
+            {
+                bufOk = SPI_FUNCTION_ACTIVE;
+            }
+            else
+            {
                 bufOk = rxSet;
-                break;
-
-            default:
-                /* Half-duplex - exactly one direction */
-                bufOk = ( txSet != rxSet ) ? SPI_FUNCTION_ACTIVE : SPI_FUNCTION_INACTIVE;
-                break;
+            }
+        }
+        else if( SPI_DIRECTION_SIMPLEX_TX == direction )
+        {
+            bufOk = txSet;
+        }
+        else if( SPI_DIRECTION_SIMPLEX_RX == direction )
+        {
+            bufOk = rxSet;
+        }
+        else
+        {
+            /* Half-duplex - exactly one direction */
+            if( txSet != rxSet )
+            {
+                bufOk = SPI_FUNCTION_ACTIVE;
+            }
+            else
+            {
+                bufOk = SPI_FUNCTION_INACTIVE;
+            }
         }
 
         if( ( SPI_FUNCTION_ACTIVE == bufOk                 ) &&
@@ -3144,7 +3359,14 @@ static spi_RequestState_t Spi_Set_RoleReg( spi_PeriphId_t periphId, spi_Mode_t m
         if( SPI_NSS_MODE_SOFT == nssMode )
         {
             /* Internal slave select: master inactive (high), slave active (low) */
-            roleValue |= ( SPI_MODE_MASTER == mode ) ? ( SPI_CR1_SSM | SPI_CR1_SSI ) : SPI_CR1_SSM;
+            if( SPI_MODE_MASTER == mode )
+            {
+                roleValue |= ( SPI_CR1_SSM | SPI_CR1_SSI );
+            }
+            else
+            {
+                roleValue |= SPI_CR1_SSM;
+            }
         }
         else if( SPI_MODE_MASTER == mode )
         {
@@ -3346,7 +3568,14 @@ static spi_XferErrorId_t Spi_Set_SlaveTxStop( spi_PeriphId_t periphId )
         {
             const spi_RequestState_t disableState = Spi_Set_Enable( periphId, SPI_FUNCTION_INACTIVE );
 
-            errorId = ( SPI_REQUEST_OK == disableState ) ? SPI_XFER_ERROR_NONE : SPI_XFER_ERROR_INCOMPLETE;
+            if( SPI_REQUEST_OK == disableState )
+            {
+                errorId = SPI_XFER_ERROR_NONE;
+            }
+            else
+            {
+                errorId = SPI_XFER_ERROR_INCOMPLETE;
+            }
         }
         else
         {
@@ -3392,26 +3621,45 @@ static spi_RequestState_t Spi_Set_DirectionReg( spi_PeriphId_t periphId, spi_Dir
     {
         spi_RegValue_t dirValue = 0u;
 
-        switch( direction )
+        if( SPI_DIRECTION_SIMPLEX_TX == direction )
         {
-            case SPI_DIRECTION_SIMPLEX_TX:
-                /* Master: bidirectional output, slave: 2 lines (received frames are counted) */
-                dirValue = ( SPI_MODE_MASTER == mode ) ? ( SPI_CR1_BIDIMODE | SPI_CR1_BIDIOE ) : 0u;
-                break;
-
-            case SPI_DIRECTION_SIMPLEX_RX:
-                /* Master: 2 lines (zero frames generate the clock), slave: receive only */
-                dirValue = ( SPI_MODE_MASTER == mode ) ? 0u : SPI_CR1_RXONLY;
-                break;
-
-            case SPI_DIRECTION_HALF_DUPLEX:
-                dirValue = ( SPI_FUNCTION_ACTIVE == txUsed ) ? ( SPI_CR1_BIDIMODE | SPI_CR1_BIDIOE ) : SPI_CR1_BIDIMODE;
-                break;
-
-            default:
-                /* Full-duplex - 2 lines */
+            /* Master: bidirectional output, slave: 2 lines (received frames are counted) */
+            if( SPI_MODE_MASTER == mode )
+            {
+                dirValue = ( SPI_CR1_BIDIMODE | SPI_CR1_BIDIOE );
+            }
+            else
+            {
                 dirValue = 0u;
-                break;
+            }
+        }
+        else if( SPI_DIRECTION_SIMPLEX_RX == direction )
+        {
+            /* Master: 2 lines (zero frames generate the clock), slave: receive only */
+            if( SPI_MODE_MASTER == mode )
+            {
+                dirValue = 0u;
+            }
+            else
+            {
+                dirValue = SPI_CR1_RXONLY;
+            }
+        }
+        else if( SPI_DIRECTION_HALF_DUPLEX == direction )
+        {
+            if( SPI_FUNCTION_ACTIVE == txUsed )
+            {
+                dirValue = ( SPI_CR1_BIDIMODE | SPI_CR1_BIDIOE );
+            }
+            else
+            {
+                dirValue = SPI_CR1_BIDIMODE;
+            }
+        }
+        else
+        {
+            /* Full-duplex - 2 lines */
+            dirValue = 0u;
         }
 
         retState = Spi_Set_RegField( &spi_PeriphConf[ periphId ].PeriphReg->CR1, SPI_CR1_DIR_MASK, dirValue );
@@ -3461,7 +3709,14 @@ static spi_RequestState_t Spi_Set_Pin( spi_PinCode_t pinCode, spi_PinSpeed_t pin
         /* Port clock activation, pin configuration and read-back verification is done by Gpio_Init() */
         const gpio_RequestState_t gpioState = Gpio_Init( &gpioConfig );
 
-        retState = ( GPIO_REQUEST_OK == gpioState ) ? SPI_REQUEST_OK : SPI_REQUEST_ERROR;
+        if( GPIO_REQUEST_OK == gpioState )
+        {
+            retState = SPI_REQUEST_OK;
+        }
+        else
+        {
+            retState = SPI_REQUEST_ERROR;
+        }
     }
     else
     {
@@ -3501,7 +3756,7 @@ static gpio_PinPullCfg_t Spi_Get_SckPull( spi_ClockMode_t clockMode )
  * \brief Returns frequency of the SPI kernel clock (APB clock of the peripheral)
  *
  * \param periphId [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param clkFreq [out]: Pointer to store the frequency in Hz. Must not be NULL.
+ * \param clkFreq [out]: Pointer to store the frequency in Hz. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems (non-zero frequency). Otherwise returns
@@ -3541,7 +3796,7 @@ static spi_RequestState_t Spi_Get_KernelClk( spi_PeriphId_t periphId, spi_FreqHz
  * \brief Returns count of core clock cycles of one SCK period (core clock / SCK frequency)
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param sckCycles [out]: Pointer to store the count of cycles. Must not be NULL.
+ * \param sckCycles [out]: Pointer to store the count of cycles. Must not be SPI_NULL_PTR.
  *
  * \return Function processing state. Returns \ref SPI_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref SPI_REQUEST_ERROR.
@@ -3601,13 +3856,31 @@ static void Spi_Set_SckWait( spi_TimeoutCnt_t coreCycles )
         ( 0u  < tickLoad                                 )    )
     {
         /* SysTick is clocked by the core clock or by the core clock / 8 */
-        const uint32_t waitTicks = ( 0u != ( tickCtrl & SysTick_CTRL_CLKSOURCE_Msk ) ) ? coreCycles : ( ( coreCycles / SPI_SYSTICK_EXT_DIV ) + 1u );
+        uint32_t waitTicks = ( ( coreCycles / SPI_SYSTICK_EXT_DIV ) + 1u );
         const uint32_t startVal  = SysTick->VAL;
+
+        if( 0u != ( tickCtrl & SysTick_CTRL_CLKSOURCE_Msk ) )
+        {
+            waitTicks = coreCycles;
+        }
+        else
+        {
+            waitTicks = ( ( coreCycles / SPI_SYSTICK_EXT_DIV ) + 1u );
+        }
 
         for( spi_TimeoutCnt_t iterationCnt = 0u; SPI_TIMEOUT_RAW > iterationCnt; iterationCnt ++ )
         {
             const uint32_t actualVal = SysTick->VAL;
-            const uint32_t elapsed   = ( startVal >= actualVal ) ? ( startVal - actualVal ) : ( ( startVal + tickLoad + 1u ) - actualVal );
+            uint32_t elapsed = ( ( startVal + tickLoad + 1u ) - actualVal );
+
+            if( startVal >= actualVal )
+            {
+                elapsed = ( startVal - actualVal );
+            }
+            else
+            {
+                elapsed = ( ( startVal + tickLoad + 1u ) - actualVal );
+            }
 
             if( waitTicks <= elapsed )
             {
@@ -3645,7 +3918,9 @@ static void Spi_Set_FlagsClear( spi_PeriphId_t periphId )
     LL_SPI_ClearFlag_OVR( periphReg );
     LL_SPI_ClearFlag_CRCERR( periphReg );
 
-    if( 0u != LL_SPI_IsActiveFlag_MODF( periphReg ) )
+    const uint32_t modeFault = LL_SPI_IsActiveFlag_MODF( periphReg );
+
+    if( 0u != modeFault )
     {
         LL_SPI_ClearFlag_MODF( periphReg );
     }
@@ -3894,7 +4169,14 @@ static spi_RequestState_t Spi_Set_IrqDeinit( spi_PeriphId_t periphId )
     {
         const nvic_RequestState_t nvicState = Nvic_Set_PeriphIrq_Inactive( spi_PeriphConf[ periphId ].PeriphNvic );
 
-        retState = ( NVIC_REQUEST_OK == nvicState ) ? SPI_REQUEST_OK : SPI_REQUEST_ERROR;
+        if( NVIC_REQUEST_OK == nvicState )
+        {
+            retState = SPI_REQUEST_OK;
+        }
+        else
+        {
+            retState = SPI_REQUEST_ERROR;
+        }
     }
     else
     {
@@ -4054,9 +4336,9 @@ static void Spi_Set_FrameWrite( spi_PeriphId_t periphId )
         const spi_Data_t * const frameBuf = &xferCtx->Request.TxData[ (uint32_t)txIdx * xferCtx->FrameBytes ];
 
         /* Frame is stored little endian */
-        for( spi_FrameBytes_t byteIdx = xferCtx->FrameBytes; 0u < byteIdx; byteIdx -- )
+        for( spi_FrameBytes_t byteIdx = 0u; xferCtx->FrameBytes > byteIdx; byteIdx ++ )
         {
-            frameData = ( frameData << SPI_BITS_PER_BYTE ) | frameBuf[ byteIdx - 1u ];
+            frameData |= ( (uint32_t)frameBuf[ byteIdx ] << ( SPI_BITS_PER_BYTE * byteIdx ) );
         }
     }
     else
@@ -4136,7 +4418,7 @@ static void Spi_Set_CrcNext( spi_PeriphId_t periphId )
  * \brief Checks configuration of SPI_XFER_MODE_NONE (no mode specific resources)
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be SPI_NULL_PTR.
  *
  * \return Returns \ref SPI_REQUEST_OK if the parameters are valid. Otherwise returns
  *         \ref SPI_REQUEST_ERROR.
