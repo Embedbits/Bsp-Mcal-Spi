@@ -218,7 +218,7 @@ void setUp( void )
     Ut_Spi_Reset_Mocks();
     TEST_ASSERT_EQUAL( REGMEM_REQUEST_OK, RegMem_Reset() );
 
-    utSpi_Isr            = NULL;
+    utSpi_Isr            = SPI_NULL_PTR;
     utSpi_ClkHz          = UT_SPI_CLK_HZ;
     utSpi_NvicOffCnt     = 0u;
     utSpi_NvicOffState   = NVIC_REQUEST_OK;
@@ -331,7 +331,7 @@ void Ut_Spi_PinTables_Items_EncodePeriphPortPinAndAf( void )
  * \par Expected results
  * - SPI1, PLL1Q kernel clock, master 1 MHz, mode 0, 8-bit, MSB first, full duplex, Motorola,
  *   software NSS active low without pulse, no data handling, no pins, high pin speed.
- * - NULL pointer: SPI_REQUEST_ERROR.
+ * - SPI_NULL_PTR pointer: SPI_REQUEST_ERROR.
  */
 void Ut_Spi_Get_DefaultConfig_FillsDefaults( void )
 {
@@ -360,14 +360,14 @@ void Ut_Spi_Get_DefaultConfig_FillsDefaults( void )
     TEST_ASSERT_EQUAL( SPI_NSS_PIN_UNUSED, config.NssPin );
     TEST_ASSERT_EQUAL( SPI_PIN_SPEED_HIGH, config.PinSpeed );
 
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_DefaultConfig( SPI_NULL_PTR ) );
 }
 
 
 /**
  * \brief   Spi_Init() rejects invalid configuration without any access.
  *
- * \details NULL, invalid peripheral, clock source, mode, clock mode, bit order, direction,
+ * \details SPI_NULL_PTR, invalid peripheral, clock source, mode, clock mode, bit order, direction,
  *          frame format, pin speed, master with zero frequency, clock source not available
  *          for SPI1 (PCLK), NSS pulse with software NSS, invalid NSS mode, SCK / MISO / MOSI / NSS
  *          pin of other peripheral, pin with port / pin / alternate function out of range, data
@@ -380,7 +380,7 @@ void Ut_Spi_Init_InvalidConfig_ReturnsErrorWithoutAccess( void )
 {
     spi_Config_t config;
 
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Init( NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Init( SPI_NULL_PTR ) );
 
     config = Ut_Spi_Get_Config(); config.PeriphId         = SPI_PERIPH_CNT;
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Init( &config ) );
@@ -680,7 +680,7 @@ void Ut_Spi_Init_RccOrGpioError_ReturnsError( void )
     TEST_ASSERT_EQUAL_HEX32( 0u, UT_SPI_REG->CFG2 );
 
     Ut_Spi_Ignore_PeriphMocks();
-    Gpio_Init_Stub( NULL );
+    Gpio_Init_Stub( SPI_NULL_PTR );
     Gpio_Init_IgnoreAndReturn( GPIO_REQUEST_ERROR );
     config.SckPin = UT_SPI_SCK_PIN;
 
@@ -774,7 +774,7 @@ void Ut_Spi_Set_BusFreq_PrescalerSelectedAndReadBack( void )
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_BusFreq( UT_SPI_BUS, 0u ) );
     TEST_ASSERT_EQUAL_HEX32( 7u << SPI_CFG1_MBR_Pos, UT_SPI_REG->CFG1 & SPI_CFG1_MBR );
 
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_BusFreq( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_BusFreq( UT_SPI_BUS, SPI_NULL_PTR ) );
 }
 
 
@@ -909,12 +909,12 @@ void Ut_Spi_Set_Mode_RoleAndInternalSlaveSelect( void )
 /**
  * \brief   NSS configuration is written to CFG2 and SSI follows the polarity.
  *
- * \details Master with hardware NSS active high with pulse; software NSS with pulse; NULL.
+ * \details Master with hardware NSS active high with pulse; software NSS with pulse; SPI_NULL_PTR.
  *
  * \par Expected results
  * - SSOE | SSIOP | SSOM, SSM = 0, SSI = 0 (master, active high), getter returns the
  *   configuration.
- * - Pulse with software NSS and NULL: SPI_REQUEST_ERROR, CFG2 not changed.
+ * - Pulse with software NSS and SPI_NULL_PTR: SPI_REQUEST_ERROR, CFG2 not changed.
  */
 void Ut_Spi_Set_NssConfig_HardPulseActiveHigh( void )
 {
@@ -935,7 +935,7 @@ void Ut_Spi_Set_NssConfig_HardPulseActiveHigh( void )
     TEST_ASSERT_EQUAL( SPI_FUNCTION_ACTIVE, readBack.Pulse );
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_NssConfig( UT_SPI_BUS, &softPulse ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_NssConfig( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_NssConfig( UT_SPI_BUS, SPI_NULL_PTR ) );
     TEST_ASSERT_EQUAL_HEX32( SPI_CFG2_SSOE | SPI_CFG2_SSIOP | SPI_CFG2_SSOM, UT_SPI_REG->CFG2 & nssMask );
 }
 
@@ -945,7 +945,7 @@ void Ut_Spi_Set_NssConfig_HardPulseActiveHigh( void )
  *
  * \par Expected results
  * - 15 / 3 cycles: MIDI = 15, MSSI = 3, getter returns the values.
- * - 16 cycles, NULL pointer: SPI_REQUEST_ERROR.
+ * - 16 cycles, SPI_NULL_PTR pointer: SPI_REQUEST_ERROR.
  */
 void Ut_Spi_Set_MasterTiming_FieldsAndLimit( void )
 {
@@ -960,7 +960,7 @@ void Ut_Spi_Set_MasterTiming_FieldsAndLimit( void )
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_MasterTiming( UT_SPI_BUS, 16u, 0u ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_MasterTiming( UT_SPI_BUS, 0u, 16u ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_MasterTiming( UT_SPI_BUS, NULL, &ssIdle ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_MasterTiming( UT_SPI_BUS, SPI_NULL_PTR, &ssIdle ) );
 }
 
 
@@ -969,7 +969,7 @@ void Ut_Spi_Set_MasterTiming_FieldsAndLimit( void )
  *
  * \details 8-bit frames: CRC 16-bit polynomial 0x8005 initialized with ones; polynomial
  *          longer than the CRC; zero polynomial; CRC shorter than the frame; invalid init
- *          value; 32-bit CRC; CRC disabled; NULL.
+ *          value; 32-bit CRC; CRC disabled; SPI_NULL_PTR.
  *
  * \par Expected results
  * - CRCPOLY = 0x8005, CR1 TCRCINI | RCRCINI, CFG1 CRCSIZE = 15 | CRCEN, getter returns it.
@@ -1016,7 +1016,7 @@ void Ut_Spi_Set_CrcConfig_CheckedWrittenAndReadBack( void )
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_CrcConfig( UT_SPI_BUS, &crcConfig ) );
     TEST_ASSERT_EQUAL_HEX32( 31u << SPI_CFG1_CRCSIZE_Pos, UT_SPI_REG->CFG1 & ( SPI_CFG1_CRCSIZE | SPI_CFG1_CRCEN ) );
 
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_CrcConfig( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_CrcConfig( UT_SPI_BUS, SPI_NULL_PTR ) );
 }
 
 
@@ -1024,7 +1024,7 @@ void Ut_Spi_Set_CrcConfig_CheckedWrittenAndReadBack( void )
  * \brief   Spi_Get_CrcValue() reads the CRC registers.
  *
  * \par Expected results
- * - TXCRC / RXCRC values returned, NULL pointers rejected.
+ * - TXCRC / RXCRC values returned, SPI_NULL_PTR pointers rejected.
  */
 void Ut_Spi_Get_CrcValue_ReadsRegisters( void )
 {
@@ -1038,8 +1038,8 @@ void Ut_Spi_Get_CrcValue_ReadsRegisters( void )
     TEST_ASSERT_EQUAL_HEX32( 0x1234u, txCrc );
     TEST_ASSERT_EQUAL_HEX32( 0xABCDu, rxCrc );
 
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_CrcValue( UT_SPI_BUS, NULL, &rxCrc ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_CrcValue( UT_SPI_BUS, &txCrc, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_CrcValue( UT_SPI_BUS, SPI_NULL_PTR, &rxCrc ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_CrcValue( UT_SPI_BUS, &txCrc, SPI_NULL_PTR ) );
 }
 
 
@@ -1079,7 +1079,7 @@ void Ut_Spi_Setters_PeriphEnabled_ReturnError( void )
  * \brief   Getters and register access reject invalid parameters.
  *
  * \par Expected results
- * - Invalid peripheral or NULL pointer: SPI_REQUEST_ERROR.
+ * - Invalid peripheral or SPI_NULL_PTR pointer: SPI_REQUEST_ERROR.
  */
 void Ut_Spi_Getters_InvalidParams_ReturnError( void )
 {
@@ -1098,25 +1098,25 @@ void Ut_Spi_Getters_InvalidParams_ReturnError( void )
     spi_IrqPrio_t       irqPrio;
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_Mode( SPI_PERIPH_CNT, &mode ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_ClockMode( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_ClockMode( UT_SPI_BUS, SPI_NULL_PTR ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_ClockMode( SPI_PERIPH_CNT, &clockMode ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_DataSize( SPI_PERIPH_CNT, &dataSize ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_BitOrder( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_BitOrder( UT_SPI_BUS, SPI_NULL_PTR ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_BitOrder( SPI_PERIPH_CNT, &bitOrder ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_Direction( SPI_PERIPH_CNT, &direction ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_FrameFormat( SPI_PERIPH_CNT, &frameFormat ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_NssConfig( SPI_PERIPH_CNT, &nssConfig ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_CrcConfig( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_CrcConfig( UT_SPI_BUS, SPI_NULL_PTR ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_CrcConfig( UT_SPI_BUS, &crcConfig ) );   /* CRCSIZE 0 */
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_PeriphState( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_PeriphState( UT_SPI_BUS, SPI_NULL_PTR ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_PeriphState( SPI_PERIPH_CNT, &periphState ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_XferState( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_XferState( UT_SPI_BUS, SPI_NULL_PTR ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_XferState( SPI_PERIPH_CNT, &xferState ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_XferError( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_XferError( UT_SPI_BUS, SPI_NULL_PTR ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_XferError( SPI_PERIPH_CNT, &xferError ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_DataConfig( UT_SPI_BUS, &dataConfig ) );   /* Not initialized */
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_DataConfig( UT_SPI_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_IrqPriority( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_DataConfig( UT_SPI_BUS, SPI_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_IrqPriority( UT_SPI_BUS, SPI_NULL_PTR ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_IrqPriority( SPI_PERIPH_CNT, &irqPrio ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_IrqPriority( SPI_PERIPH_CNT, UT_SPI_PRIO ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_XferStop( SPI_PERIPH_CNT ) );
@@ -1156,7 +1156,7 @@ void Ut_Spi_IrqPriority_PassedToNvic( void )
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( UT_SPI_NVIC, UT_SPI_PRIO, NVIC_REQUEST_OK );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_IrqPriority( UT_SPI_BUS, UT_SPI_PRIO ) );
 
-    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( UT_SPI_NVIC, NULL, NVIC_REQUEST_OK );
+    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( UT_SPI_NVIC, SPI_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Get_PeriphIrq_Prio_IgnoreArg_irqPrio();
     Nvic_Get_PeriphIrq_Prio_ReturnThruPtr_irqPrio( &nvicPrio );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Get_IrqPriority( UT_SPI_BUS, &irqPrio ) );
@@ -1165,7 +1165,7 @@ void Ut_Spi_IrqPriority_PassedToNvic( void )
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( UT_SPI_NVIC, UT_SPI_PRIO, NVIC_REQUEST_ERROR );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_IrqPriority( UT_SPI_BUS, UT_SPI_PRIO ) );
 
-    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( UT_SPI_NVIC, NULL, NVIC_REQUEST_ERROR );
+    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( UT_SPI_NVIC, SPI_NULL_PTR, NVIC_REQUEST_ERROR );
     Nvic_Get_PeriphIrq_Prio_IgnoreArg_irqPrio();
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_IrqPriority( UT_SPI_BUS, &irqPrio ) );
 }
@@ -1188,7 +1188,7 @@ void Ut_Spi_Set_DataConfig_Isr_InterruptRegistered( void )
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Get_DataConfig( UT_SPI_BUS, &readBack ) );
 
     UT_SPI_REG->IER = UT_SPI_IER_ALL;
-    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( UT_SPI_NVIC, NULL, NVIC_REQUEST_OK );
+    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( UT_SPI_NVIC, SPI_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Set_PeriphIrq_Handler_IgnoreArg_irqHandler();
     Nvic_Set_PeriphIrq_Handler_AddCallback( Ut_Spi_NvicHandlerStub );
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( UT_SPI_NVIC, UT_SPI_PRIO, NVIC_REQUEST_OK );
@@ -1208,7 +1208,7 @@ void Ut_Spi_Set_DataConfig_Isr_InterruptRegistered( void )
 /**
  * \brief   Invalid data handling configuration is rejected without access.
  *
- * \details NULL, invalid peripheral, invalid mode, DMA: TX and RX on the same channel,
+ * \details SPI_NULL_PTR, invalid peripheral, invalid mode, DMA: TX and RX on the same channel,
  *          invalid DMA peripheral / channel / priority.
  *
  * \par Expected results
@@ -1218,7 +1218,7 @@ void Ut_Spi_Set_DataConfig_InvalidConfig_ReturnsErrorWithoutAccess( void )
 {
     spi_DataConfig_t dataConfig;
 
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_DataConfig( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_DataConfig( UT_SPI_BUS, SPI_NULL_PTR ) );
     dataConfig = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_POLL );
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_DataConfig( SPI_PERIPH_CNT, &dataConfig ) );
     dataConfig.XferMode = SPI_XFER_MODE_CNT;
@@ -1429,7 +1429,7 @@ void Ut_Spi_Deinit_DataHandlingReleasedAndFailuresReported( void )
 /**
  * \brief   Spi_Set_XferStart() rejects invalid requests.
  *
- * \details POLL data handling; NULL request, invalid peripheral, size 0, size above the
+ * \details POLL data handling; SPI_NULL_PTR request, invalid peripheral, size 0, size above the
  *          maximum, no buffer; simplex TX without transmit buffer; half duplex with both
  *          buffers.
  *
@@ -1444,18 +1444,18 @@ void Ut_Spi_Set_XferStart_InvalidRequest_ReturnsError( void )
 
     Ut_Spi_Init_Master( SPI_XFER_MODE_POLL );
 
-    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_XferStart( UT_SPI_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_XferStart( UT_SPI_BUS, SPI_NULL_PTR ) );
     request = (spi_XferRequest_t){ .TxData = txBuf, .RxData = rxBuf, .XferSize = 2u };
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_XferStart( SPI_PERIPH_CNT, &request ) );
     request.XferSize = 0u;
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_XferStart( UT_SPI_BUS, &request ) );
     request.XferSize = 0xFFFFu;
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_XferStart( UT_SPI_BUS, &request ) );
-    request = (spi_XferRequest_t){ .TxData = NULL, .RxData = NULL, .XferSize = 2u };
+    request = (spi_XferRequest_t){ .TxData = SPI_NULL_PTR, .RxData = SPI_NULL_PTR, .XferSize = 2u };
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_XferStart( UT_SPI_BUS, &request ) );
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_Direction( UT_SPI_BUS, SPI_DIRECTION_SIMPLEX_TX ) );
-    request = (spi_XferRequest_t){ .TxData = NULL, .RxData = rxBuf, .XferSize = 2u };
+    request = (spi_XferRequest_t){ .TxData = SPI_NULL_PTR, .RxData = rxBuf, .XferSize = 2u };
     TEST_ASSERT_EQUAL( SPI_REQUEST_ERROR, Spi_Set_XferStart( UT_SPI_BUS, &request ) );
 
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_Direction( UT_SPI_BUS, SPI_DIRECTION_HALF_DUPLEX ) );
@@ -1478,7 +1478,7 @@ void Ut_Spi_Set_XferStart_InvalidRequest_ReturnsError( void )
 void Ut_Spi_Set_XferStart_NotReady_ReturnsError( void )
 {
     const uint8_t           txBuf[ 1u ] = { 0x55u };
-    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = NULL, .XferSize = 1u };
+    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = SPI_NULL_PTR, .XferSize = 1u };
     const spi_DataConfig_t  pollConfig  = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_POLL );
     spi_FunctionState_t     xferState   = SPI_FUNCTION_ACTIVE;
 
@@ -1721,7 +1721,7 @@ void Ut_Spi_Poll_HalfDuplex_DirectionFromRequest( void )
 {
     const uint8_t     txBuf[ 1u ] = { 0x12u };
     uint8_t           rxBuf[ 1u ] = { 0u };
-    spi_XferRequest_t request     = { .TxData = txBuf, .RxData = NULL, .XferSize = 1u };
+    spi_XferRequest_t request     = { .TxData = txBuf, .RxData = SPI_NULL_PTR, .XferSize = 1u };
 
     Ut_Spi_Init_Master( SPI_XFER_MODE_POLL );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_Direction( UT_SPI_BUS, SPI_DIRECTION_HALF_DUPLEX ) );
@@ -1732,7 +1732,7 @@ void Ut_Spi_Poll_HalfDuplex_DirectionFromRequest( void )
     TEST_ASSERT_EQUAL_HEX8( 0x12u, (uint8_t)UT_SPI_REG->TXDR );
     TEST_ASSERT_EQUAL_UINT32( 1u, utSpi_CompleteCnt );
 
-    request = (spi_XferRequest_t){ .TxData = NULL, .RxData = rxBuf, .XferSize = 1u };
+    request = (spi_XferRequest_t){ .TxData = SPI_NULL_PTR, .RxData = rxBuf, .XferSize = 1u };
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_XferStart( UT_SPI_BUS, &request ) );
     TEST_ASSERT_EQUAL_HEX32( 0u, UT_SPI_REG->CR1 & SPI_CR1_HDDIR );
     UT_SPI_REG->RXDR = 0x77u;
@@ -1755,7 +1755,7 @@ void Ut_Spi_Poll_Slave_NoMasterStart( void )
     spi_Config_t            config      = Ut_Spi_Get_Config();
     const spi_DataConfig_t  dataConfig  = Ut_Spi_Get_DataConfig( SPI_XFER_MODE_POLL );
     const uint8_t           txBuf[ 1u ] = { 0x12u };
-    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = NULL, .XferSize = 1u };
+    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = SPI_NULL_PTR, .XferSize = 1u };
 
     config.Mode       = SPI_MODE_SLAVE;
     config.Direction  = SPI_DIRECTION_SIMPLEX_TX;
@@ -1779,7 +1779,7 @@ void Ut_Spi_Poll_Slave_NoMasterStart( void )
 void Ut_Spi_Set_XferStop_RunningTransferAborted( void )
 {
     const uint8_t           txBuf[ 2u ] = { 0x12u, 0x34u };
-    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = NULL, .XferSize = 2u };
+    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = SPI_NULL_PTR, .XferSize = 2u };
     spi_FunctionState_t     xferState   = SPI_FUNCTION_ACTIVE;
     spi_XferErrorId_t       xferError   = SPI_XFER_ERROR_CNT;
 
@@ -1938,7 +1938,7 @@ void Ut_Spi_Isr_NoTransfer_FlagsIgnored( void )
 void Ut_Spi_Task_IsrTransfer_NotProcessed( void )
 {
     const uint8_t           txBuf[ 1u ] = { 0x12u };
-    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = NULL, .XferSize = 1u };
+    const spi_XferRequest_t request     = { .TxData = txBuf, .RxData = SPI_NULL_PTR, .XferSize = 1u };
 
     Ut_Spi_Init_Master( SPI_XFER_MODE_ISR );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_XferStart( UT_SPI_BUS, &request ) );
@@ -2013,7 +2013,7 @@ void Ut_Spi_Dma_FullDuplex_ChannelsArmedAndEotCompletes( void )
 void Ut_Spi_Dma_ReceptionOnly_DummyTransmitSource( void )
 {
     uint8_t * const           rxBuf   = REGMEM_SRAM_PTR( uint8_t, UT_SPI_RX_BUF_OFFSET );
-    const spi_XferRequest_t   request = { .TxData = NULL, .RxData = rxBuf, .XferSize = 2u };
+    const spi_XferRequest_t   request = { .TxData = SPI_NULL_PTR, .RxData = rxBuf, .XferSize = 2u };
     const ut_SpiDmaChannel_t *txChan  = Ut_Spi_Get_DmaChannel( UT_SPI_DMA, UT_SPI_DMA_TX_CHANNEL );
     const ut_SpiDmaChannel_t *rxChan  = Ut_Spi_Get_DmaChannel( UT_SPI_DMA, UT_SPI_DMA_RX_CHANNEL );
 
@@ -2042,7 +2042,7 @@ void Ut_Spi_Dma_ReceptionOnly_DummyTransmitSource( void )
 void Ut_Spi_Dma_MisalignedBuffer_ReturnsError( void )
 {
     uint8_t * const         txBuf     = REGMEM_SRAM_PTR( uint8_t, UT_SPI_TX_BUF_OFFSET + 1u );
-    const spi_XferRequest_t request   = { .TxData = txBuf, .RxData = NULL, .XferSize = 2u };
+    const spi_XferRequest_t request   = { .TxData = txBuf, .RxData = SPI_NULL_PTR, .XferSize = 2u };
     spi_FunctionState_t     xferState = SPI_FUNCTION_ACTIVE;
 
     Ut_Spi_Init_Master( SPI_XFER_MODE_DMA );
@@ -2157,7 +2157,7 @@ void Ut_Spi_OtherPeriph_OwnInterruptAndDmaCallbacks( void )
 #endif /* SPI6 */
     };
     uint8_t * const         rxBuf   = REGMEM_SRAM_PTR( uint8_t, UT_SPI_RX_BUF_OFFSET );
-    const spi_XferRequest_t request = { .TxData = NULL, .RxData = rxBuf, .XferSize = 2u };
+    const spi_XferRequest_t request = { .TxData = SPI_NULL_PTR, .RxData = rxBuf, .XferSize = 2u };
 
     for( uint32_t idx = 0u; ( sizeof( periphLut ) / sizeof( periphLut[ 0u ] ) ) > idx; idx++ )
     {
@@ -2170,7 +2170,7 @@ void Ut_Spi_OtherPeriph_OwnInterruptAndDmaCallbacks( void )
         config.ClkSrc             = periphLut[ idx ].ClkSrc;
         config.DataConfig         = &dataConfig;
 
-        utSpi_Isr         = NULL;
+        utSpi_Isr         = SPI_NULL_PTR;
         utSpi_DmaInitCnt  = 0u;
         utSpi_ErrorCnt    = 0u;
         utSpi_CompleteCnt = 0u;
@@ -2385,7 +2385,7 @@ static void Ut_Spi_Init_Master( spi_XferMode_t xferMode )
     spi_Config_t           config     = Ut_Spi_Get_Config();
     const spi_DataConfig_t dataConfig = Ut_Spi_Get_DataConfig( xferMode );
 
-    config.DataConfig = ( SPI_XFER_MODE_CNT > xferMode ) ? &dataConfig : NULL;
+    config.DataConfig = ( SPI_XFER_MODE_CNT > xferMode ) ? &dataConfig : SPI_NULL_PTR;
 
     Ut_Spi_Init( &config );
 }
@@ -2442,10 +2442,10 @@ static void Ut_Spi_Expect_KernelClk( rcc_PeriphId_t clkSrcId, rcc_FreqHz_t clock
     reportedSrc = clkSrcId;
     reportedClk = clockHz;
 
-    Rcc_Get_PeriphClkSrc_ExpectAndReturn( UT_SPI_RCC, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphClkSrc_ExpectAndReturn( UT_SPI_RCC, SPI_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphClkSrc_IgnoreArg_periphClkSrc();
     Rcc_Get_PeriphClkSrc_ReturnThruPtr_periphClkSrc( &reportedSrc );
-    Rcc_Get_PeriphClk_ExpectAndReturn( clkSrcId, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphClk_ExpectAndReturn( clkSrcId, SPI_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphClk_IgnoreArg_periphClk();
     Rcc_Get_PeriphClk_ReturnThruPtr_periphClk( &reportedClk );
 }

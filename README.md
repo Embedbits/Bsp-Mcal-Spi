@@ -98,12 +98,12 @@ All modes share the same `spi_XferRequest_t` and the same callbacks:
 
 Every frame occupies 1 / 2 / 4 bytes of the buffer (data size up to 8 / 16 / 32 bits, little endian). Buffer use depends on the direction:
 
-| Direction   | TxData                                  | RxData                                 |
-|-------------|-----------------------------------------|----------------------------------------|
-| Full-duplex | optional (NULL - zero frames are sent)  | optional (NULL - frames are discarded) |
-| Simplex TX  | required                                | ignored                                |
-| Simplex RX  | ignored                                 | required                               |
-| Half-duplex | set for transmission (RxData = NULL)    | set for reception (TxData = NULL)      |
+| Direction   | TxData                                         | RxData                                         |
+|-------------|------------------------------------------------|------------------------------------------------|
+| Full-duplex | optional (SPI_NULL_PTR - zero frames are sent) | optional (SPI_NULL_PTR - frames are discarded) |
+| Simplex TX  | required                                       | ignored                                        |
+| Simplex RX  | ignored                                        | required                                       |
+| Half-duplex | set for transmission (RxData = SPI_NULL_PTR)   | set for reception (TxData = SPI_NULL_PTR)      |
 
 ---
 
