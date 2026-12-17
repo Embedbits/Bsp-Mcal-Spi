@@ -40,7 +40,7 @@ static spi_RequestState_t Spi_Isr_Set_TxItUpdate( spi_PeriphId_t periphId );
  * \note  Interrupt mode has no mode specific resources - every peripheral is supported.
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be SPI_NULL_PTR.
  *
  * \return Returns \ref SPI_REQUEST_OK if the configuration is valid. Otherwise returns
  *         \ref SPI_REQUEST_ERROR.
@@ -141,7 +141,7 @@ spi_RequestState_t Spi_Isr_XferRun( spi_PeriphId_t periphId )
 
         if( SPI_FUNCTION_ACTIVE == xferCtx->TxUsed )
         {
-            itMask |= SPI_ISR_IT_TXE;
+            itMask |= (spi_IsrItMask_t)SPI_ISR_IT_TXE;
         }
         else
         {
@@ -150,7 +150,7 @@ spi_RequestState_t Spi_Isr_XferRun( spi_PeriphId_t periphId )
 
         if( SPI_FUNCTION_ACTIVE == xferCtx->RxUsed )
         {
-            itMask |= SPI_ISR_IT_RXNE;
+            itMask |= (spi_IsrItMask_t)SPI_ISR_IT_RXNE;
         }
         else
         {

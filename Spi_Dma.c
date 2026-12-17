@@ -52,10 +52,10 @@ typedef struct
 {
     dma_PeriphReqId_t TxRequest;  /**< DMA request of transmission                 */
     dma_PeriphReqId_t RxRequest;  /**< DMA request of reception                    */
-    dma_IsrCallback   TxDoneIsr;  /**< Transmit channel transfer complete handler  */
-    dma_IsrCallback   RxDoneIsr;  /**< Receive channel transfer complete handler   */
-    dma_IsrCallback   TxErrorIsr; /**< Transmit channel transfer error handler     */
-    dma_IsrCallback   RxErrorIsr; /**< Receive channel transfer error handler      */
+    dma_IsrCallback_t TxDoneIsr;  /**< Transmit channel transfer complete handler  */
+    dma_IsrCallback_t RxDoneIsr;  /**< Receive channel transfer complete handler   */
+    dma_IsrCallback_t TxErrorIsr; /**< Transmit channel transfer error handler     */
+    dma_IsrCallback_t RxErrorIsr; /**< Receive channel transfer error handler      */
 }   spi_DmaPeriphConfig_t;
 
 
@@ -168,7 +168,7 @@ static spi_DmaDummy_t spi_DmaDummyRx = 0u;
  *        for transmission and reception
  *
  * \param periphId   [in]: SPI peripheral identification, value from \ref spi_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be SPI_NULL_PTR.
  *
  * \return Returns \ref SPI_REQUEST_OK if the configuration is valid. Otherwise returns
  *         \ref SPI_REQUEST_ERROR.
@@ -421,7 +421,7 @@ spi_RequestState_t Spi_Dma_XferRun( spi_PeriphId_t periphId )
 
         if( SPI_FUNCTION_ACTIVE == xferCtx->CpuRxTail )
         {
-            itMask = SPI_ISR_IT_EVENTS | SPI_ISR_IT_RXNE;
+            itMask = (spi_IsrItMask_t)SPI_ISR_IT_EVENTS | (spi_IsrItMask_t)SPI_ISR_IT_RXNE;
         }
         else
         {
