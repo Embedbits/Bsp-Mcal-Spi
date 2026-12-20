@@ -363,8 +363,8 @@ void It_Spi_Poll_SlaveNotServiced_OverrunReported( void )
     ItSpi_Init( &master, SPI_XFER_MODE_ISR );
     ItSpi_Init( &slave, SPI_XFER_MODE_POLL );
 
-    ItSpi_Start( IT_SPI_SLAVE, NULL, itSpi_SlaveRx, IT_SPI_BUFFER_SIZE );
-    ItSpi_Start( IT_SPI_MASTER, itSpi_MasterTx, NULL, IT_SPI_BUFFER_SIZE );
+    ItSpi_Start( IT_SPI_SLAVE, SPI_NULL_PTR, itSpi_SlaveRx, IT_SPI_BUFFER_SIZE );
+    ItSpi_Start( IT_SPI_MASTER, itSpi_MasterTx, SPI_NULL_PTR, IT_SPI_BUFFER_SIZE );
 
     for( uint32_t loopCnt = 0u;
          ( IT_SPI_WAIT_LOOPS > loopCnt ) &&
@@ -409,16 +409,16 @@ void It_Spi_Poll_MasterHalfDuplexRx_ExactFrameCount( void )
     ItSpi_Init( &master, SPI_XFER_MODE_POLL );
     ItSpi_Init( &slave, SPI_XFER_MODE_DMA );
 
-    ItSpi_Start( IT_SPI_SLAVE, NULL, itSpi_SlaveRx, IT_SPI_HALF_RX_FRAMES );
-    ItSpi_Start( IT_SPI_MASTER, NULL, itSpi_MasterRx, IT_SPI_HALF_RX_FRAMES );
+    ItSpi_Start( IT_SPI_SLAVE, SPI_NULL_PTR, itSpi_SlaveRx, IT_SPI_HALF_RX_FRAMES );
+    ItSpi_Start( IT_SPI_MASTER, SPI_NULL_PTR, itSpi_MasterRx, IT_SPI_HALF_RX_FRAMES );
     ItSpi_Wait( IT_SPI_MASTER );
     ItSpi_Wait( IT_SPI_SLAVE );
 
     ItSpi_ExpectComplete( IT_SPI_MASTER, 1u );
     ItSpi_ExpectComplete( IT_SPI_SLAVE, 1u );
 
-    ItSpi_Start( IT_SPI_SLAVE, NULL, itSpi_SlaveRx, IT_SPI_HALF_RX_FRAMES + 1u );
-    ItSpi_Start( IT_SPI_MASTER, NULL, itSpi_MasterRx, IT_SPI_HALF_RX_FRAMES );
+    ItSpi_Start( IT_SPI_SLAVE, SPI_NULL_PTR, itSpi_SlaveRx, IT_SPI_HALF_RX_FRAMES + 1u );
+    ItSpi_Start( IT_SPI_MASTER, SPI_NULL_PTR, itSpi_MasterRx, IT_SPI_HALF_RX_FRAMES );
     ItSpi_Wait( IT_SPI_MASTER );
     ItSpi_Delay( IT_SPI_IDLE_LOOPS );
 
@@ -485,8 +485,8 @@ void It_Spi_Isr_Simplex_DataTransferred( void )
     ItSpi_Init( &master, SPI_XFER_MODE_ISR );
     ItSpi_Init( &slave, SPI_XFER_MODE_DMA );
 
-    ItSpi_Start( IT_SPI_SLAVE, NULL, itSpi_SlaveRx, 12u );
-    ItSpi_Start( IT_SPI_MASTER, itSpi_MasterTx, NULL, 12u );
+    ItSpi_Start( IT_SPI_SLAVE, SPI_NULL_PTR, itSpi_SlaveRx, 12u );
+    ItSpi_Start( IT_SPI_MASTER, itSpi_MasterTx, SPI_NULL_PTR, 12u );
     ItSpi_Wait( IT_SPI_MASTER );
     ItSpi_Wait( IT_SPI_SLAVE );
 
@@ -495,8 +495,8 @@ void It_Spi_Isr_Simplex_DataTransferred( void )
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_Direction( IT_SPI_MASTER, SPI_DIRECTION_SIMPLEX_RX ) );
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_Direction( IT_SPI_SLAVE, SPI_DIRECTION_SIMPLEX_TX ) );
 
-    ItSpi_Start( IT_SPI_SLAVE, itSpi_SlaveTx, NULL, 12u );
-    ItSpi_Start( IT_SPI_MASTER, NULL, itSpi_MasterRx, 12u );
+    ItSpi_Start( IT_SPI_SLAVE, itSpi_SlaveTx, SPI_NULL_PTR, 12u );
+    ItSpi_Start( IT_SPI_MASTER, SPI_NULL_PTR, itSpi_MasterRx, 12u );
     ItSpi_Wait( IT_SPI_MASTER );
     ItSpi_Wait( IT_SPI_SLAVE );
 
@@ -525,8 +525,8 @@ void It_Spi_Isr_MasterHalfDuplexTx_SlaveReceives( void )
     ItSpi_Init( &master, SPI_XFER_MODE_ISR );
     ItSpi_Init( &slave, SPI_XFER_MODE_DMA );
 
-    ItSpi_Start( IT_SPI_SLAVE, NULL, itSpi_SlaveRx, 10u );
-    ItSpi_Start( IT_SPI_MASTER, itSpi_MasterTx, NULL, 10u );
+    ItSpi_Start( IT_SPI_SLAVE, SPI_NULL_PTR, itSpi_SlaveRx, 10u );
+    ItSpi_Start( IT_SPI_MASTER, itSpi_MasterTx, SPI_NULL_PTR, 10u );
     ItSpi_Wait( IT_SPI_MASTER );
     ItSpi_Wait( IT_SPI_SLAVE );
 
@@ -562,13 +562,13 @@ void It_Spi_Isr_MasterHalfDuplexRx_ExactFrameCount( void )
 
     for( uint16_t frameCnt = 1u; IT_SPI_HALF_RX_FRAMES >= frameCnt; frameCnt += 2u )
     {
-        ItSpi_Start( IT_SPI_SLAVE, NULL, itSpi_SlaveRx, frameCnt );
-        ItSpi_Start( IT_SPI_MASTER, NULL, itSpi_MasterRx, frameCnt );
+        ItSpi_Start( IT_SPI_SLAVE, SPI_NULL_PTR, itSpi_SlaveRx, frameCnt );
+        ItSpi_Start( IT_SPI_MASTER, SPI_NULL_PTR, itSpi_MasterRx, frameCnt );
         ItSpi_Wait( IT_SPI_MASTER );
         ItSpi_Wait( IT_SPI_SLAVE );
 
-        ItSpi_Start( IT_SPI_SLAVE, NULL, itSpi_SlaveRx, (uint16_t)( frameCnt + 1u ) );
-        ItSpi_Start( IT_SPI_MASTER, NULL, itSpi_MasterRx, frameCnt );
+        ItSpi_Start( IT_SPI_SLAVE, SPI_NULL_PTR, itSpi_SlaveRx, (uint16_t)( frameCnt + 1u ) );
+        ItSpi_Start( IT_SPI_MASTER, SPI_NULL_PTR, itSpi_MasterRx, frameCnt );
         ItSpi_Wait( IT_SPI_MASTER );
         ItSpi_Delay( IT_SPI_IDLE_LOOPS );
 
@@ -743,7 +743,7 @@ void It_Spi_Dma_SlaveHalfDuplexTx16Bit_MasterReceives( void )
     ItSpi_Init( &master, SPI_XFER_MODE_DMA );
     ItSpi_Init( &slave, SPI_XFER_MODE_DMA );
 
-    ItSpi_Start( IT_SPI_SLAVE, itSpi_SlaveTx, NULL, 8u );
+    ItSpi_Start( IT_SPI_SLAVE, itSpi_SlaveTx, SPI_NULL_PTR, 8u );
     ItSpi_Start( IT_SPI_MASTER, itSpi_MasterTx, itSpi_MasterRx, 8u );
     ItSpi_Wait( IT_SPI_MASTER );
     ItSpi_Wait( IT_SPI_SLAVE );
@@ -780,13 +780,13 @@ void It_Spi_Dma_MasterHalfDuplexRx_ExactFrameCount( void )
 
     for( uint16_t frameCnt = 1u; IT_SPI_HALF_RX_FRAMES >= frameCnt; frameCnt += 2u )
     {
-        ItSpi_Start( IT_SPI_SLAVE, NULL, itSpi_SlaveRx, frameCnt );
-        ItSpi_Start( IT_SPI_MASTER, NULL, itSpi_MasterRx, frameCnt );
+        ItSpi_Start( IT_SPI_SLAVE, SPI_NULL_PTR, itSpi_SlaveRx, frameCnt );
+        ItSpi_Start( IT_SPI_MASTER, SPI_NULL_PTR, itSpi_MasterRx, frameCnt );
         ItSpi_Wait( IT_SPI_MASTER );
         ItSpi_Wait( IT_SPI_SLAVE );
 
-        ItSpi_Start( IT_SPI_SLAVE, NULL, itSpi_SlaveRx, (uint16_t)( frameCnt + 1u ) );
-        ItSpi_Start( IT_SPI_MASTER, NULL, itSpi_MasterRx, frameCnt );
+        ItSpi_Start( IT_SPI_SLAVE, SPI_NULL_PTR, itSpi_SlaveRx, (uint16_t)( frameCnt + 1u ) );
+        ItSpi_Start( IT_SPI_MASTER, SPI_NULL_PTR, itSpi_MasterRx, frameCnt );
         ItSpi_Wait( IT_SPI_MASTER );
         ItSpi_Delay( IT_SPI_IDLE_LOOPS );
 
@@ -827,8 +827,8 @@ void It_Spi_Dma_HardNss_ActiveDuringTransfer( void )
 
     TEST_ASSERT_BIT_HIGH_MESSAGE( IT_SPI_MASTER_NSS_PIN, IT_SPI_MASTER_NSS_PORT->IDR, "NSS active before transfer" );
 
-    ItSpi_Start( IT_SPI_SLAVE, NULL, itSpi_SlaveRx, IT_SPI_BUFFER_SIZE );
-    ItSpi_Start( IT_SPI_MASTER, itSpi_MasterTx, NULL, IT_SPI_BUFFER_SIZE );
+    ItSpi_Start( IT_SPI_SLAVE, SPI_NULL_PTR, itSpi_SlaveRx, IT_SPI_BUFFER_SIZE );
+    ItSpi_Start( IT_SPI_MASTER, itSpi_MasterTx, SPI_NULL_PTR, IT_SPI_BUFFER_SIZE );
 
     for( uint32_t loopCnt = 0u;
          ( IT_SPI_WAIT_LOOPS > loopCnt ) &&
@@ -1003,8 +1003,8 @@ void It_Spi_Dma_HardNssPulse_ReleasedBetweenFrames( void )
     TEST_ASSERT_EQUAL( SPI_REQUEST_OK, Spi_Set_MasterTiming( IT_SPI_MASTER, IT_SPI_NSS_PULSE_MIDI, 0u ) );
     ItSpi_Delay( IT_SPI_IDLE_LOOPS );
 
-    ItSpi_Start( IT_SPI_SLAVE, NULL, itSpi_SlaveRx, IT_SPI_BUFFER_SIZE );
-    ItSpi_Start( IT_SPI_MASTER, itSpi_MasterTx, NULL, IT_SPI_BUFFER_SIZE );
+    ItSpi_Start( IT_SPI_SLAVE, SPI_NULL_PTR, itSpi_SlaveRx, IT_SPI_BUFFER_SIZE );
+    ItSpi_Start( IT_SPI_MASTER, itSpi_MasterTx, SPI_NULL_PTR, IT_SPI_BUFFER_SIZE );
 
     /* The pulse between two frames is as short as one SCK period: the pin is sampled in a loop without any call and
      * the end of the transfer is the complete callback of the master (volatile counter) */
@@ -1051,12 +1051,12 @@ static void ItSpi_Start_KernelClock( void )
 {
     rcc_PllConfigStruct_t pllConfig;
 
-    pllConfig.Pll_Source   = RCC_PLL_SRC_HSI;
-    pllConfig.M_Divider    = IT_SPI_PLL_M;
-    pllConfig.N_Multiplier = IT_SPI_PLL_N;
-    pllConfig.P_Divider    = 0u;
-    pllConfig.Q_Divider    = IT_SPI_PLL_Q;
-    pllConfig.R_Divider    = 0u;
+    pllConfig.PllSource    = RCC_PLL_SRC_HSI;
+    pllConfig.MDivider     = IT_SPI_PLL_M;
+    pllConfig.NMultiplier  = IT_SPI_PLL_N;
+    pllConfig.PDivider     = 0u;
+    pllConfig.QDivider     = IT_SPI_PLL_Q;
+    pllConfig.RDivider     = 0u;
 
     TEST_ASSERT_EQUAL( RCC_REQUEST_OK, Rcc_Set_PllConfig( RCC_PLL_1, &pllConfig ) );
 }
@@ -1154,8 +1154,8 @@ static void ItSpi_Init( spi_Config_t * const config, spi_XferMode_t xferMode )
  * \brief Starts transfer of the request.
  *
  * \param periphId [in]: Peripheral
- * \param txData   [in]: Transmitted data or NULL
- * \param rxData  [out]: Received data or NULL
+ * \param txData   [in]: Transmitted data or SPI_NULL_PTR
+ * \param rxData  [out]: Received data or SPI_NULL_PTR
  * \param xferSize [in]: Count of frames
  */
 static void ItSpi_Start( spi_PeriphId_t periphId,
